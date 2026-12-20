@@ -13,7 +13,8 @@
     let W, H, stars = [], shoot = null, raf, dpr = Math.min(2, devicePixelRatio || 1);
     const size = () => {
       W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stars = Array.from({ length: Math.round(W * H / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.85, r: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28, s: 0.6 + Math.random() * 1.6 }));
+      const tints = ["#ffffff", "#ffffff", "#ffffff", "#ffe1c7", "#d9c6ff", "#bff3f5"];
+      stars = Array.from({ length: Math.round(W * H / 1700) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() < 0.08 ? 1.6 + Math.random() * 1.2 : Math.random() * 1.3 + 0.3, p: Math.random() * 6.28, s: 0.6 + Math.random() * 2.2, c: tints[Math.floor(Math.random() * tints.length)] }));
     };
     const skyEl = $(".sky");
     const draw = (t) => {
@@ -22,10 +23,10 @@
       skyEl.style.setProperty("--pulse", L.toFixed(3));
       for (const s of stars) {
         const a = Math.min(1, 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.p + t / 1000 * s.s)) + L * 0.6);
-        ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (1 + L * 1.2), 0, 6.28); ctx.fill();
-        if (s.r > 1.4 && a > 0.9) { ctx.globalAlpha = a * 0.6; ctx.fillRect(s.x - 4, s.y - 0.4, 8, 0.8); ctx.fillRect(s.x - 0.4, s.y - 4, 0.8, 8); }
+        ctx.globalAlpha = a; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (1 + L * 1.2), 0, 6.28); ctx.fill();
+        if (s.r > 1.5) { const g = (a - 0.4) * 1.6; if (g > 0) { const len = 5 + s.r * 4 * g; ctx.globalAlpha = g * 0.8; ctx.fillRect(s.x - len, s.y - 0.5, len * 2, 1); ctx.fillRect(s.x - 0.5, s.y - len, 1, len * 2); } }
       }
-      if (!shoot && Math.random() < 0.004) shoot = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.3, v: 9, life: 1 };
+      if (!shoot && Math.random() < 0.012) shoot = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.3, v: 9, life: 1 };
       if (shoot) {
         const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 36);
         g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
@@ -38,6 +39,53 @@
     const ro = new ResizeObserver(() => { size(); if (calm) draw(0); }); ro.observe(cv);
     size(); draw(0);
     document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden && !calm) raf = requestAnimationFrame(draw); });
+  }
+
+  /* ---------- Twinkling star field behind every page ---------- */
+  function starfield() {
+    const cv = document.createElement("canvas"); cv.id = "starfield"; cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
+    const ctx = cv.getContext("2d"); let W, H, pts = [], raf;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const size = () => {
+      W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const tints = ["#b07cff", "#ff9a7a", "#5fd1d6", "#f6c445", "#7aa7ff"];
+      pts = Array.from({ length: Math.round(W * H / 6500) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.8, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.4, c: tints[Math.floor(Math.random() * tints.length)], star: Math.random() < 0.25 }));
+    };
+    const four = (x, y, r) => { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); };
+    const draw = (t) => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      ctx.clearRect(0, 0, W, H);
+      for (const q of pts) {
+        const tw = 0.5 + 0.5 * Math.sin(q.p + t / 1000 * q.s);
+        ctx.globalAlpha = (dark ? 0.35 : 0.28) + tw * (dark ? 0.6 : 0.55);
+        ctx.fillStyle = dark ? "#ffffff" : q.c;
+        if (q.star) four(q.x, q.y, q.r * (2.2 + tw * 2.2)); else { ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.7 + tw * 0.5), 0, 6.28); ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
+      if (!calm) raf = requestAnimationFrame(draw);
+    };
+    addEventListener("resize", () => { size(); if (calm) draw(0); }); size(); draw(0);
+    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden && !calm) raf = requestAnimationFrame(draw); });
+  }
+
+  /* ---------- Sparkle trail that follows the mouse ---------- */
+  function trail() {
+    if (calm || matchMedia("(pointer: coarse)").matches) return;
+    const colors = ["#ffd27a", "#ff9a7a", "#b07cff", "#5fd1d6", "#ffffff"]; let last = 0, k = 0;
+    addEventListener("pointermove", (e) => {
+      const now = performance.now(); if (now - last < 40) return; last = now;
+      const s = document.createElement("i"); s.className = "trail"; s.textContent = "✦";
+      s.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;color:${colors[k++ % colors.length]};font-size:${8 + Math.random() * 10}px`;
+      document.body.appendChild(s); setTimeout(() => s.remove(), 900);
+    }, { passive: true });
+  }
+
+  /* ---------- Twinkling stars beside section headings ---------- */
+  function headingStars() {
+    document.querySelectorAll("main h2").forEach((h, i) => {
+      if (h.querySelector(".twinkle")) return;
+      h.insertAdjacentHTML("beforeend", `<span class="twinkle" aria-hidden="true" style="animation-delay:${(i % 5) * 0.4}s">✦</span><span class="twinkle sm" aria-hidden="true" style="animation-delay:${(i % 5) * 0.4 + 0.7}s">✦</span>`);
+    });
   }
 
   /* ---------- Sparkle burst on buttons ---------- */
@@ -136,5 +184,5 @@
     document.body.appendChild(b); addEventListener("scroll", () => b.hidden = scrollY < 700, { passive: true });
   }
 
-  document.addEventListener("DOMContentLoaded", () => { sky(); sparkles(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
+  document.addEventListener("DOMContentLoaded", () => { starfield(); sky(); sparkles(); trail(); headingStars(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
 })();

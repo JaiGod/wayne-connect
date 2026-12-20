@@ -300,3 +300,17 @@ html[data-theme="dark"] .hero{background:linear-gradient(175deg,#050b1c 0%,#121a
 .voice-toast{position:fixed;top:120px;left:50%;transform:translateX(-50%);z-index:150;background:#1a1f4a;color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);max-width:min(560px,calc(100vw - 32px));text-align:center}
 #btn-voice[aria-pressed="true"]{background:#c0587a;border-color:#c0587a;animation:pulse 1s infinite}
 @media (max-width:600px){.music-fab{width:52px;height:52px;left:12px;bottom:12px}.music-panel{left:8px;bottom:72px}#to-top{left:72px!important;bottom:12px!important}}
+
+/* ===== Stars & twinkles ===== */
+#starfield{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+main,.site-header,.utility,.site-footer{position:relative}
+.trail{position:fixed;pointer-events:none;z-index:300;transform:translate(-50%,-50%);animation:trail .9s ease-out forwards;text-shadow:0 0 6px currentColor}
+@keyframes trail{from{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}to{opacity:0;transform:translate(-50%,10px) scale(.3) rotate(90deg)}}
+.twinkle{display:inline-block;margin-left:.35em;font-size:.6em;vertical-align:super;color:#f6a36b;animation:twinkle 2.4s ease-in-out infinite;text-shadow:0 0 10px rgba(246,163,107,.8)}
+.twinkle.sm{margin-left:.1em;font-size:.4em;color:#b07cff;text-shadow:0 0 8px rgba(176,124,255,.8)}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+.site-footer{background-image:radial-gradient(1.5px 1.5px at 12% 30%,#fff8,transparent),radial-gradient(1px 1px at 28% 70%,#fff9,transparent),radial-gradient(1.5px 1.5px at 47% 20%,#ffe1c7aa,transparent),radial-gradient(1px 1px at 63% 60%,#fff9,transparent),radial-gradient(1.5px 1.5px at 78% 35%,#d9c6ffaa,transparent),radial-gradient(1px 1px at 90% 75%,#fff9,transparent),radial-gradient(1px 1px at 36% 45%,#fff7,transparent),radial-gradient(1.5px 1.5px at 85% 12%,#bff3f5aa,transparent)}
+.cat-tile .ico{display:inline-block}
+.cat-tile:hover .ico{animation:hop .9s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.twinkle,.cat-tile:hover .ico{animation:none}}
