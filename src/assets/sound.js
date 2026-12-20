@@ -15,6 +15,19 @@
   let ctx, analyser, data, sfxGain, musicNode, buffers = {}, tracks = [];
   const st = { i: store.get("m-track", 0), vol: store.get("m-vol", 0.6), sfx: store.get("sfx-on", true), shuffle: store.get("m-shuffle", false), loop: store.get("m-loop", false) };
   const audio = new Audio(); audio.preload = "metadata"; audio.crossOrigin = "anonymous";
+  // Only one tab plays at a time: tabs talk over a BroadcastChannel.
+  const me = Math.random().toString(36).slice(2);
+  const bc = "BroadcastChannel" in window ? new BroadcastChannel("wc-music") : null;
+  let otherTabPlaying = false;
+  bc?.addEventListener("message", (e) => {
+    const m = e.data || {};
+    if (m.from === me) return;
+    if (m.type === "playing") { otherTabPlaying = true; if (!audio.paused) { audio.pause(); updateUI(); } }
+    if (m.type === "stopped") otherTabPlaying = false;
+    if (m.type === "who" && !audio.paused) bc.postMessage({ type: "playing", from: me });
+  });
+  audio.addEventListener("play", () => bc?.postMessage({ type: "playing", from: me }));
+  audio.addEventListener("pause", () => bc?.postMessage({ type: "stopped", from: me }));
   window.WCAudio = { level: 0 };
 
   /* ---------- Web Audio graph (created on first gesture, as browsers require) ---------- */
@@ -42,7 +55,7 @@
     updateUI();
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: tracks[st.i].title, artist: tracks[st.i].artist + " (CC0)", album: "Wayne Connect" });
   }
-  async function play() { ensureCtx(); try { await audio.play(); store.set("m-playing", true); } catch { /* needs a tap */ } updateUI(); }
+  async function play() { ensureCtx(); otherTabPlaying = false; try { await audio.play(); store.set("m-playing", true); } catch { /* needs a tap */ } updateUI(); }
   function pause() { audio.pause(); store.set("m-playing", false); updateUI(); }
   const toggle = () => audio.paused ? play() : pause();
   function next() { load(st.shuffle ? Math.floor(Math.random() * tracks.length) : st.i + 1); play(); }
@@ -186,10 +199,12 @@
     tracks = (await Promise.all(TRACKS.map(t => t.optional ? fetch(base + "music/" + t.file, { method: "HEAD" }).then(r => r.ok ? t : null).catch(() => null) : t))).filter(Boolean);
     ui(); wireSfx(); voiceControl(); mediaSession(); setVol(st.vol);
     load(Math.min(st.i, tracks.length - 1), store.get("m-time", 0));
-    // Keep music going between pages: resume if it was playing (browsers may need one tap first)
-    if (store.get("m-playing", false)) {
+    // Resume music only if it was playing and no other tab is already playing it
+    bc?.postMessage({ type: "who", from: me });
+    await new Promise(r => setTimeout(r, 250));
+    if (store.get("m-playing", false) && !otherTabPlaying) {
       audio.play().catch(() => {
-        const resume = () => { play(); removeEventListener("pointerdown", resume, true); };
+        const resume = () => { removeEventListener("pointerdown", resume, true); if (!otherTabPlaying) play(); };
         addEventListener("pointerdown", resume, true);
       });
     }

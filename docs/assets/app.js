@@ -28,7 +28,19 @@ const WC = (() => {
     if (t) { t.setAttribute("aria-pressed", theme === "dark"); t.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark"; }
   }
 
+  /* Every link opens in a new tab (music and work in progress stay put in this one).
+     In-page jumps (#...), phone links and downloads keep their normal behavior. */
+  function newTabLinks(root = document) {
+    root.querySelectorAll?.("a[href]").forEach(a => {
+      const h = a.getAttribute("href") || "";
+      if (h.startsWith("#") || /^(tel|mailto|sms|javascript):/i.test(h) || a.hasAttribute("download") || a.classList.contains("skip")) return;
+      a.target = "_blank"; a.rel = "noopener";
+      if (!a.querySelector(".nt") && !/new tab/i.test(a.textContent)) a.insertAdjacentHTML("beforeend", '<span class="sr-only nt"> (opens in a new tab)</span>');
+    });
+  }
   function initShell() {
+    newTabLinks();
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches?.("a[href]") ? newTabLinks(n.parentNode) : newTabLinks(n))))).observe(document.body, { childList: true, subtree: true });
     applyPrefs();
     $("#btn-theme")?.addEventListener("click", () => { store.set("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark"); applyPrefs(); });
     $("#btn-text-up")?.addEventListener("click", () => { store.set("scale", Math.min(1.5, +(store.get("scale", 1) + 0.1).toFixed(2))); applyPrefs(); });
