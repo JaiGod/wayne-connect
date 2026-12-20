@@ -169,7 +169,7 @@ export async function createScene(host, opts) {
   function resize() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    const isNarrow = camera.aspect < 0.95;
+    const isNarrow = camera.aspect < 0.95 || w < 560; host.classList.toggle("s3-compact", w < 780);
     if (isNarrow !== narrow) { narrow = isNarrow; layoutStones(narrow); plantMeadow(); if (!motion) grow = 1; }
     const halfW = narrow ? 6.4 : 7.6, halfH = narrow ? 6.0 : 5.0, t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     dist = Math.max(halfH / t, halfW / (t * camera.aspect)) + (narrow ? 0.5 : 2.5); target.set(0, narrow ? 1.5 : 3.55, narrow ? 3.6 : 1.5);
