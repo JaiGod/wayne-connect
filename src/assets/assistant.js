@@ -15,7 +15,7 @@
       <button class="btn btn-accent ai-fab" id="ai-fab" aria-expanded="false" aria-controls="ai-panel"><span aria-hidden="true">✨</span><span class="label">Ask the AI guide</span><span class="sr-only">Open the AI resource assistant</span></button>
       <section class="ai-panel" id="ai-panel" role="dialog" aria-modal="false" aria-labelledby="ai-title">
         <header><div><b id="ai-title">Wayne Connect AI Guide</b><small id="ai-mode">Ask in your own words</small></div>
-          <div><button id="ai-clear" title="Clear chat" aria-label="Clear chat">🗑</button><button id="ai-close" aria-label="Close assistant">×</button></div></header>
+          <div><button id="ai-expand" title="Expand" aria-label="Expand the assistant" aria-pressed="false">⛶</button><button id="ai-clear" title="Clear chat" aria-label="Clear chat">🗑</button><button id="ai-close" aria-label="Close assistant">×</button></div></header>
         <div class="ai-log" id="ai-log" aria-live="polite"></div>
         <div class="ai-suggest" id="ai-suggest">${SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join("")}</div>
         <form class="ai-form" id="ai-form"><label for="ai-in" class="sr-only">Your question</label>
@@ -27,6 +27,8 @@
     const toggle = (open) => { panel.classList.toggle("open", open); fab.setAttribute("aria-expanded", open); if (open) $("#ai-in").focus(); else fab.focus(); };
     fab.addEventListener("click", () => toggle(!panel.classList.contains("open")));
     $("#ai-close").addEventListener("click", () => toggle(false));
+    $("#ai-expand").addEventListener("click", () => { const big = panel.classList.toggle("big"); $("#ai-expand").setAttribute("aria-pressed", big); $("#ai-expand").title = big ? "Shrink" : "Expand"; store.set("ai-big", big); $("#ai-log").scrollTop = $("#ai-log").scrollHeight; });
+    if (store.get("ai-big", false)) { panel.classList.add("big"); $("#ai-expand").setAttribute("aria-pressed", "true"); }
     panel.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
     $("#ai-clear").addEventListener("click", () => { history.length = 0; store.set("ai-history", []); $("#ai-log").innerHTML = ""; $("#ai-suggest").hidden = false; greet(); });
     $("#ai-suggest").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
