@@ -35,6 +35,9 @@ const WC = (() => {
     root?.querySelectorAll?.("a[href]").forEach(a => {
       const h = a.getAttribute("href") || "";
       if (h.startsWith("#") || /^(tel|mailto|sms|javascript):/i.test(h) || a.hasAttribute("download") || a.classList.contains("skip") || a.classList.contains("no-newtab")) return;
+      // pages of this site open in the same tab; only other websites open a new tab
+      let same = false; try { same = new URL(a.href, location.href).origin === location.origin; } catch { /* leave as external */ }
+      if (same) { if (a.target === "_blank") a.removeAttribute("target"); a.querySelector(".nt")?.remove(); return; }
       a.target = "_blank"; a.rel = "noopener";
       if (!a.querySelector(".nt") && !/new tab/i.test(a.textContent)) a.insertAdjacentHTML("beforeend", '<span class="sr-only nt"> (opens in a new tab)</span>');
     });
