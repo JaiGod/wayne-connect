@@ -32,7 +32,7 @@
     countUp($("#st-res"), RESOURCES.length); countUp($("#st-src"), Object.keys(SOURCES).length);
   }
   function countUp(el, n) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = n; return; }
+    if (document.documentElement.dataset.motion === "off") { el.textContent = n; return; }
     let i = 0; const step = () => { i = Math.min(n, i + Math.ceil(n / 30)); el.textContent = i; if (i < n) requestAnimationFrame(step); }; step();
   }
 

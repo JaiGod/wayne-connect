@@ -42,7 +42,7 @@
     return ctx;
   }
   function sfx(name, vol = 1) {
-    if (!st.sfx || !ctx || !buffers[name] || matchMedia("(prefers-reduced-motion: reduce)").matches && name === "sparkle") return;
+    if (!st.sfx || !ctx || !buffers[name] || document.documentElement.dataset.motion === "off" && name === "sparkle") return;
     const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = vol; s.buffer = buffers[name]; s.connect(g); g.connect(sfxGain); s.start();
   }
   window.WCAudio.sfx = sfx;

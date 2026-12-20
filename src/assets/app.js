@@ -42,6 +42,9 @@ const WC = (() => {
     newTabLinks();
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches?.("a[href]") ? newTabLinks(n.parentNode) : newTabLinks(n))))).observe(document.body, { childList: true, subtree: true });
     applyPrefs();
+    const mb = $("#btn-motion");
+    if (mb) { const sync = () => { const on = document.documentElement.dataset.motion !== "off"; mb.setAttribute("aria-pressed", on); mb.textContent = on ? "✨ Motion" : "⏸ Motion off"; }; sync();
+      mb.addEventListener("click", () => { const on = document.documentElement.dataset.motion !== "off"; store.set("motion", on ? "off" : "on"); location.reload(); }); }
     $("#btn-theme")?.addEventListener("click", () => { store.set("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark"); applyPrefs(); });
     $("#btn-text-up")?.addEventListener("click", () => { store.set("scale", Math.min(1.5, +(store.get("scale", 1) + 0.1).toFixed(2))); applyPrefs(); });
     $("#btn-text-down")?.addEventListener("click", () => { store.set("scale", Math.max(0.9, +(store.get("scale", 1) - 0.1).toFixed(2))); applyPrefs(); });

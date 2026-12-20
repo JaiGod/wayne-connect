@@ -14,7 +14,7 @@ html[data-theme="dark"]{
   --line:#2c3b4a; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35); --danger:#ff8a7a; --ok:#6fd3a0;
 }
 html{font-size:calc(100% * var(--scale,1));scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+html[data-motion="off"]{scroll-behavior:auto}html[data-motion="off"] *{animation:none!important;transition:none!important}
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.6;font-size:var(--fs)}
 img,svg{max-width:100%}
@@ -271,7 +271,7 @@ html[data-theme="dark"] .hero{background:linear-gradient(175deg,#050b1c 0%,#121a
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(192,88,122,.25)}}
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.haze,.shimmer,.mic.listening{animation:none}.reveal{opacity:1;transform:none}}
+html[data-motion="off"] .haze,html[data-motion="off"] .shimmer,html[data-motion="off"] .mic.listening{animation:none}html[data-motion="off"] .reveal{opacity:1;transform:none}
 
 /* ===== Music player & voice control ===== */
 .music-fab{position:fixed;left:20px;bottom:20px;z-index:80;width:60px;height:60px;border-radius:50%;padding:0;font-size:1.6rem;color:#fff;background:linear-gradient(135deg,#5b3a8c,#c0587a);box-shadow:0 10px 30px rgba(60,20,90,.35)}
@@ -313,7 +313,7 @@ main,.site-header,.utility,.site-footer{position:relative}
 .cat-tile .ico{display:inline-block}
 .cat-tile:hover .ico{animation:hop .9s ease-in-out infinite}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.twinkle,.cat-tile:hover .ico{animation:none}}
+html[data-motion="off"] .twinkle,html[data-motion="off"] .cat-tile:hover .ico{animation:none}
 
 /* ===== Animated hero headline ===== */
 .hero h1{cursor:default;position:relative;perspective:600px}
@@ -334,7 +334,7 @@ main,.site-header,.utility,.site-footer{position:relative}
 @keyframes burst{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scale(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(1.1)}}
 .rise{opacity:0;transform:translateY(18px);animation:riseIn .8s cubic-bezier(.2,.85,.25,1) forwards;animation-delay:var(--d,0ms)}
 @keyframes riseIn{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.hero h1 .w,.rise{opacity:1;transform:none;filter:none;animation:none!important}.hero h1 .swoosh path{stroke-dashoffset:0;animation:none!important}.hero h1 .burst{display:none}}
+html[data-motion="off"] .hero h1 .w,html[data-motion="off"] .rise{opacity:1;transform:none;filter:none;animation:none!important}html[data-motion="off"] .hero h1 .swoosh path{stroke-dashoffset:0;animation:none!important}html[data-motion="off"] .hero h1 .burst{display:none}
 
 /* ===== JaKing fiery intro splash ===== */
 .sp-lock,.sp-lock body{overflow:hidden}

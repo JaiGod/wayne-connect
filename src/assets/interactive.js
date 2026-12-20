@@ -3,7 +3,7 @@
    Every animation turns off when the visitor has "reduce motion" set. */
 (() => {
   const { $, $$, store, announce } = WC;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = document.documentElement.dataset.motion === "off";
 
   /* ---------- Twilight sky with drifting haze and twinkling stars (home hero) ---------- */
   function sky() {
