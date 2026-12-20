@@ -50,7 +50,9 @@ async function callAnthropic(messages, model) {
   // Official SDK with no arguments: it reads ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL.
   // On Netlify, the AI Gateway injects both automatically (no key needed), unless you set your own key.
   const Anthropic = require("@anthropic-ai/sdk");
-  const client = new Anthropic();
+  // Prefer provider vars; fall back to the gateway's always-injected pair if those are missing.
+  const client = process.env.ANTHROPIC_API_KEY ? new Anthropic()
+    : new Anthropic({ apiKey: process.env.NETLIFY_AI_GATEWAY_KEY, baseURL: process.env.NETLIFY_AI_GATEWAY_URL });
   const j = await client.messages.create({ model, max_tokens: 500, system: SYSTEM, messages });
   return j.content.filter(b => b.type === "text").map(b => b.text).join("\n");
 }
@@ -95,7 +97,8 @@ exports.handler = async (event) => {
   const provider = (process.env.AI_PROVIDER || "anthropic").toLowerCase();
   const model = process.env.AI_MODEL || DEFAULT_MODELS[provider];
   const keyName = { anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", gemini: "GEMINI_API_KEY" }[provider];
-  if (!keyName || !process.env[keyName]) return { statusCode: 503, headers, body: JSON.stringify({ error: "AI not configured" }) };
+  const gateway = !!process.env.NETLIFY_AI_GATEWAY_KEY && provider === "anthropic";
+  if (!keyName || (!process.env[keyName] && !gateway)) return { statusCode: 503, headers, body: JSON.stringify({ error: "AI not configured" }) };
 
   try {
     const raw = provider === "openai" ? await callOpenAI(messages, model) : provider === "gemini" ? await callGemini(messages, model) : await callAnthropic(messages, model);
