@@ -364,3 +364,11 @@ html[data-motion="off"] .hero h1 .w,html[data-motion="off"] .rise{opacity:1;tran
 .ai-mic{min-width:48px;font-size:1.15rem;padding:0 10px}
 .ai-mic[aria-pressed="true"]{background:#c0587a;border-color:#c0587a;color:#fff}
 .ai-mic.live{animation:pulse 1s infinite}
+
+/* ===== Book page-turn when a page opens ===== */
+html.flip main,html.flip .site-footer{transform-origin:left center;animation:pageTurn 1.05s cubic-bezier(.25,.8,.3,1) both;backface-visibility:hidden}
+html.flip .site-footer{animation-delay:.08s}
+html.flip main::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(90deg,rgba(20,10,40,.45) 0%,rgba(20,10,40,.12) 30%,rgba(255,255,255,.18) 60%,transparent 80%);animation:pageShade 1.05s ease-out both}
+@keyframes pageTurn{0%{transform:perspective(2000px) rotateY(-88deg);opacity:.15;filter:brightness(.7)}45%{opacity:1}70%{transform:perspective(2000px) rotateY(6deg);filter:brightness(1)}100%{transform:perspective(2000px) rotateY(0)}}
+@keyframes pageShade{0%{opacity:1}100%{opacity:0}}
+html.flip body{overflow-x:hidden}
