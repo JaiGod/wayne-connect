@@ -79,3 +79,14 @@ html[data-motion="off"] .scene3d::before{transition:none}
 
 .s3-compact .s3-stone{font-size:.84rem;padding:.3em .55em;gap:.25em}
 @media (min-width:561px) and (max-width:1100px){.scene3d{aspect-ratio:3/2;max-height:none;min-height:0}}
+
+/* high contrast and simplified view on the home hero */
+html[data-contrast="high"] .forest-hero :is(h1,h1 .w,.lead,.fh-hint,.fh-motto,.muted,.shimmer){color:#f4f1e8!important}
+html[data-contrast="high"] .forest-hero .quick a{background:#0b0f0c;color:#f4f1e8;border:2px solid #f4f1e8}
+html[data-contrast="high"] .forest-hero #ct-light{background:#f4f1e8;color:#0b0f0c;border-color:#f4f1e8}
+html[data-contrast="high"] .scene3d-canvas,html[data-contrast="high"] .scene3d-labels{display:none!important}
+html[data-contrast="high"] #community-tree .scene3d-fallback,html[data-simple="on"] #community-tree .scene3d-fallback,html[data-3d="off"] #community-tree .scene3d-fallback{display:grid!important}
+html[data-contrast="high"] #community-tree .fh-actions,html[data-simple="on"] #community-tree .fh-actions,html[data-3d="off"] #community-tree .fh-actions{display:flex!important}
+html[data-simple="on"] .forest-hero .fh-motto{color:var(--accent)!important}
+.scene3d-fallback .ct-pic img{-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 96%);mask-image:linear-gradient(180deg,#000 78%,transparent 96%)}
+html[data-simple="on"] .forest-hero .shimmer{display:inline!important}
