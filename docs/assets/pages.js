@@ -18,6 +18,8 @@
   }
 
   function home() {
+    const sw = $("#statewide");
+    if (sw) sw.innerHTML = RESOURCES.filter(r => /^(Statewide|Nationwide)/.test(r.address)).map(WC.resourceCard).join("");
     $("#cat-tiles").innerHTML = CATEGORIES.map(c => {
       const n = RESOURCES.filter(r => r.cats.includes(c.id)).length;
       return `<a class="card cat-tile" href="resources.html?cat=${c.id}"><span class="ico" aria-hidden="true">${c.icon}</span><b>${esc(c.label)}</b><span class="count">${n} verified + live results</span></a>`;

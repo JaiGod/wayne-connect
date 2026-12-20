@@ -1,8 +1,8 @@
 /* Wayne Connect service worker: caches the site so it works offline. */
-const CACHE = "wayne-connect-v1.19.0";
+const CACHE = "wayne-connect-v1.19.1";
 const CORE = ["./", "index.html", "resources.html", "events.html", "help.html", "purpose.html", "sources.html",
-  "assets/style.css?v=1.19.0", "assets/data.js?v=1.19.0", "assets/config.js?v=1.19.0", "assets/app.js?v=1.19.0", "assets/assistant.js?v=1.19.0", "assets/interactive.js?v=1.19.0", "assets/sound.js?v=1.19.0",
-  "assets/finder.js?v=1.19.0", "assets/events.js?v=1.19.0", "assets/pages.js?v=1.19.0", "assets/tree.js?v=1.19.0", "assets/icon.svg", "manifest.webmanifest"];
+  "assets/style.css?v=1.19.1", "assets/data.js?v=1.19.1", "assets/config.js?v=1.19.1", "assets/app.js?v=1.19.1", "assets/assistant.js?v=1.19.1", "assets/interactive.js?v=1.19.1", "assets/sound.js?v=1.19.1",
+  "assets/finder.js?v=1.19.1", "assets/events.js?v=1.19.1", "assets/pages.js?v=1.19.1", "assets/tree.js?v=1.19.1", "assets/icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

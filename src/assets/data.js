@@ -109,6 +109,24 @@ const RESOURCES = [
     hours: "24 hours a day, 7 days a week", url: "https://nj211.org/",
     tags: "referral help housing food utilities 24/7 text", src: [20] },
 
+  { id: "nj-familycare", name: "NJ FamilyCare (Medicaid)", cats: ["health", "youth"],
+    desc: "New Jersey's public health coverage program for residents of any age without employer insurance. All income-eligible children can apply, regardless of immigration status.",
+    address: "Statewide (online, phone or your County Board of Social Services)", phone: "1-800-701-0710",
+    hours: "Mon & Thu 8 a.m.–8 p.m.; Tue, Wed, Fri 8 a.m.–5 p.m. (TTY 711)", url: "https://njfamilycare.dhs.state.nj.us/",
+    tags: "health insurance medicaid coverage kids children doctor", src: [45] },
+
+  { id: "njhelps", name: "NJHelps (SNAP, cash aid & health screening)", cats: ["food", "housing", "health"],
+    desc: "The state's free online screener: in about 5–10 minutes it shows whether you may qualify for SNAP food help, Work First NJ cash assistance and NJ FamilyCare, then lets you apply.",
+    address: "Statewide (online)", phone: "1-800-792-9773",
+    hours: "Online any time", url: "https://www.njhelps.gov/",
+    tags: "snap food stamps ebt cash assistance benefits apply screening", src: [46] },
+
+  { id: "adrc", name: "Aging & Disability Resource Connection (ADRC)", cats: ["seniors", "transport"],
+    desc: "One toll-free number that connects older adults, adults with disabilities and caregivers to the Area Agency on Aging in their county.",
+    address: "Statewide (connects to your county office)", phone: "1-877-222-3737",
+    hours: "Weekday business hours", url: "https://www.nj.gov/humanservices/doas/",
+    tags: "seniors aging disability caregiver home care help", src: [47] },
+
   { id: "988", name: "988 Suicide & Crisis Lifeline", cats: ["mental"],
     desc: "Call or text 988, or chat online, for free and confidential support from trained crisis counselors, any time.",
     address: "Nationwide (phone, text and chat)", phone: "988",
@@ -276,7 +294,10 @@ const SOURCES = {
   41: ["Music: TAD, \"lofi Compilation\" (CC0 public domain), OpenGameArt.org", "https://opengameart.org/content/lofi-compilation"],
   42: ["Sound effects: SFX Kit by Wyzowl (CC0 public domain)", "https://github.com/wyzowl/sfx-kit"],
   43: ["Wayne Connect screen designs (Figma)", "https://www.figma.com/design/ItQI3EjVIf2cTt8N4Vv7PK"],
-  44: ["Intro music: “Epic Trailer Teaser” by jeremusic70, plus a cinematic boom by Universfield and a riser by Dragon Studio (Pixabay Content License, free to use)", "https://pixabay.com/service/license-summary/"]
+  44: ["Intro music: “Epic Trailer Teaser” by jeremusic70, plus a cinematic boom by Universfield and a riser by Dragon Studio (Pixabay Content License, free to use)", "https://pixabay.com/service/license-summary/"],
+  45: ["NJ FamilyCare — Apply / Need help (NJ Department of Human Services)", "https://njfamilycare.dhs.state.nj.us/apply.aspx"],
+  46: ["NJ SNAP — Who is eligible? and NJHelps.gov screening (NJ Department of Human Services)", "https://www.nj.gov/humanservices/njsnap/apply/eligibility/index.shtml"],
+  47: ["NJ Division of Aging Services — County Offices on Aging / ADRC", "https://www.nj.gov/humanservices/doas/assistance/county-offices"]
 };
 
 /* Map coordinates for verified addresses (geocoded with OpenStreetMap Nominatim, Dec. 2026). */
