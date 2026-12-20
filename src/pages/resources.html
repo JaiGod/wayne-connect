@@ -1,6 +1,6 @@
 title: Find Resources
 description: Search verified Wayne, NJ community resources and live OpenStreetMap data for food, health, seniors, recreation, housing and more.
-scripts: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="assets/finder.js?v=1.3.0"></script>
+scripts: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="assets/finder.js?v=1.4.0"></script>
 ---
 <section class="block" style="padding-bottom:0"><div class="wrap">
   <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Find resources</h1>
@@ -32,7 +32,8 @@ scripts: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lea
       <button role="tab" data-view="all" aria-selected="true">All results</button>
       <button role="tab" data-view="saved" aria-selected="false">★ My List</button>
     </div>
-    <div class="results-bar"><span id="count" class="status" aria-live="polite"></span><button class="btn btn-ghost btn-sm no-print" id="print-list">🖨 Print My List</button></div>
+    <div class="results-bar"><span id="count" class="status" aria-live="polite"></span>
+      <label style="font-weight:700;display:flex;gap:8px;align-items:center">Sort by <select id="sort" style="width:auto;min-height:40px;padding:6px 10px"><option value="best">Best match</option><option value="az">A–Z</option><option value="near">Nearest</option></select></label><button class="btn btn-ghost btn-sm no-print" id="print-list">🖨 Print My List</button></div>
     <div id="results" tabindex="-1"></div>
   </div>
 </div></section>

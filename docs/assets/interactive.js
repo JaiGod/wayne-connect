@@ -1,0 +1,137 @@
+/* Wayne Connect — interactive extras: animated twilight sky, sparkles, voice search,
+   read-aloud, sharing, helpful ratings, scroll reveal and live search hints.
+   Every animation turns off when the visitor has "reduce motion" set. */
+(() => {
+  const { $, $$, store, announce } = WC;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Twilight sky with drifting haze and twinkling stars (home hero) ---------- */
+  function sky() {
+    const hero = $(".hero"); if (!hero) return;
+    hero.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><div class="haze h1"></div><div class="haze h2"></div><div class="haze h3"></div><canvas id="stars"></canvas></div>`);
+    const cv = $("#stars"), ctx = cv.getContext("2d");
+    let W, H, stars = [], shoot = null, raf, dpr = Math.min(2, devicePixelRatio || 1);
+    const size = () => {
+      W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({ length: Math.round(W * H / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.85, r: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28, s: 0.6 + Math.random() * 1.6 }));
+    };
+    const draw = (t) => {
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.p + t / 1000 * s.s));
+        ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+        if (s.r > 1.4 && a > 0.9) { ctx.globalAlpha = a * 0.6; ctx.fillRect(s.x - 4, s.y - 0.4, 8, 0.8); ctx.fillRect(s.x - 0.4, s.y - 4, 0.8, 8); }
+      }
+      if (!shoot && Math.random() < 0.004) shoot = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.3, v: 9, life: 1 };
+      if (shoot) {
+        const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 36);
+        g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.globalAlpha = shoot.life; ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - 90, shoot.y - 36); ctx.stroke();
+        shoot.x += shoot.v; shoot.y += shoot.v * 0.4; shoot.life -= 0.02; if (shoot.life <= 0) shoot = null;
+      }
+      ctx.globalAlpha = 1;
+      if (!calm) raf = requestAnimationFrame(draw);
+    };
+    const ro = new ResizeObserver(() => { size(); if (calm) draw(0); }); ro.observe(cv);
+    size(); draw(0);
+    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden && !calm) raf = requestAnimationFrame(draw); });
+  }
+
+  /* ---------- Sparkle burst on buttons ---------- */
+  function sparkles() {
+    if (calm) return;
+    const colors = ["#ffd27a", "#ff9a7a", "#b07cff", "#5fd1d6", "#ffffff"];
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest(".btn, .chip, .cat-tile, .mini-btn"); if (!b) return;
+      for (let i = 0; i < 12; i++) {
+        const s = document.createElement("i"); s.className = "spark";
+        const ang = Math.random() * 6.28, d = 30 + Math.random() * 40;
+        s.style.cssText = `left:${e.clientX - 4}px;top:${e.clientY - 4}px;background:${colors[i % colors.length]};--dx:${Math.cos(ang) * d}px;--dy:${Math.sin(ang) * d}px`;
+        document.body.appendChild(s); setTimeout(() => s.remove(), 750);
+      }
+    });
+    // Glow that follows the pointer on category tiles
+    document.addEventListener("pointermove", (e) => {
+      const t = e.target.closest(".cat-tile"); if (!t) return;
+      const r = t.getBoundingClientRect(); t.style.setProperty("--mx", e.clientX - r.left + "px"); t.style.setProperty("--my", e.clientY - r.top + "px");
+    });
+  }
+
+  /* ---------- Cards fade in as you scroll ---------- */
+  function reveal() {
+    if (calm || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -40px 0px" });
+    const watch = () => $$("section.block .card:not(.reveal)").forEach(c => { if (c.getBoundingClientRect().top > innerHeight) { c.classList.add("reveal"); io.observe(c); } });
+    watch(); new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ---------- Rotating search ideas typed into the home search box ---------- */
+  function typewriter() {
+    const el = $("#home-q"); if (!el || calm) return;
+    const ideas = ["food pantry open Tuesday", "free things for seniors", "swim lessons for kids", "help with my heating bill", "flu shot near me", "quiet place to study", "rides to appointments"];
+    let i = 0, j = 0, del = false;
+    const tick = () => {
+      if (document.activeElement === el || el.value) { setTimeout(tick, 800); return; }
+      const w = ideas[i]; j += del ? -1 : 1; el.placeholder = "Try “" + w.slice(0, j) + "”";
+      if (!del && j === w.length) { del = true; setTimeout(tick, 1600); return; }
+      if (del && j === 0) { del = false; i = (i + 1) % ideas.length; }
+      setTimeout(tick, del ? 30 : 70);
+    };
+    setTimeout(tick, 1200);
+  }
+
+  /* ---------- Voice search (where the browser supports it) ---------- */
+  function voice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+    [["#home-q", ".hero-search"], ["#q", "#search-form"]].forEach(([inp, form]) => {
+      const input = $(inp), f = $(form); if (!input || !f) return;
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-ghost mic"; btn.setAttribute("aria-label", "Search by voice"); btn.textContent = "🎤";
+      input.insertAdjacentElement("afterend", btn);
+      btn.addEventListener("click", () => {
+        const rec = new SR(); rec.lang = "en-US"; rec.interimResults = true;
+        btn.classList.add("listening"); announce("Listening. Say what you need.");
+        rec.onresult = (e) => { input.value = [...e.results].map(r => r[0].transcript).join(""); input.dispatchEvent(new Event("input", { bubbles: true })); };
+        rec.onend = () => { btn.classList.remove("listening"); if (input.value.trim()) f.requestSubmit(); };
+        rec.onerror = () => btn.classList.remove("listening");
+        rec.start();
+      });
+    });
+  }
+
+  /* ---------- Card tools: listen, share, helpful ---------- */
+  function cardTools() {
+    const votes = () => store.get("votes", {});
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-tool]"); if (!b) return;
+      const card = b.closest(".res"), id = b.dataset.id, r = RESOURCES.find(x => x.id === id);
+      if (b.dataset.tool === "listen") {
+        if (!("speechSynthesis" in window)) return;
+        if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.setAttribute("aria-pressed", "false"); return; }
+        const text = r ? `${r.name}. ${r.desc} Address: ${r.address}. ${r.hours ? "Hours: " + r.hours + "." : ""} ${r.phone ? "Phone: " + r.phone.split("").join(" ") + "." : ""}` : card.innerText;
+        const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.onend = () => b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-pressed", "true"); speechSynthesis.speak(u);
+      } else if (b.dataset.tool === "share") {
+        const url = new URL(`resources.html?q=${encodeURIComponent(r?.name || "")}#r-${id}`, location.href).href;
+        const text = r ? `${r.name}${r.phone ? " — " + r.phone : ""}` : "";
+        try { if (navigator.share) await navigator.share({ title: r?.name, text, url }); else { await navigator.clipboard.writeText(text + "\n" + url); b.textContent = "✓ Link copied"; setTimeout(() => b.textContent = "🔗 Share", 1800); } } catch { /* canceled */ }
+      } else if (b.dataset.tool === "vote") {
+        const v = votes(); v[id] = b.dataset.v; store.set("votes", v);
+        card.querySelectorAll('[data-tool="vote"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v[id]));
+        announce(b.dataset.v === "up" ? "Thanks! Marked as helpful." : "Thanks for the feedback.");
+        card.querySelector(".vote-msg").textContent = b.dataset.v === "up" ? "Thanks!" : "Thanks. We'll recheck it.";
+      }
+    });
+    // Restore previous votes when cards render
+    new MutationObserver(() => { const v = votes(); $$('[data-tool="vote"]').forEach(x => x.setAttribute("aria-pressed", v[x.dataset.id] === x.dataset.v)); }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ---------- Back-to-top button ---------- */
+  function backToTop() {
+    const b = document.createElement("button"); b.className = "btn btn-ghost btn-sm"; b.id = "to-top"; b.textContent = "↑ Top"; b.hidden = true;
+    b.style.cssText = "position:fixed;left:20px;bottom:20px;z-index:70;background:var(--surface)";
+    b.onclick = () => { scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); $("#main").focus({ preventScroll: true }); };
+    document.body.appendChild(b); addEventListener("scroll", () => b.hidden = scrollY < 700, { passive: true });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => { sky(); sparkles(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
+})();

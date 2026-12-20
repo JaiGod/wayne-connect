@@ -2,7 +2,7 @@
 (() => {
   const { $, $$, esc, catById } = WC;
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const state = { month: new Date(today.getFullYear(), today.getMonth(), 1), day: null, cat: "" };
+  const state = { month: new Date(today.getFullYear(), today.getMonth(), 1), day: null, cat: "", q: "" };
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -17,11 +17,17 @@
   function between(start, end) {
     const out = [];
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1))
-      for (const ev of EVENTS) if ((!state.cat || ev.cat === state.cat) && occursOn(ev, d)) out.push({ ev, date: new Date(d) });
+      for (const ev of EVENTS) if (match(ev) && occursOn(ev, d)) out.push({ ev, date: new Date(d) });
     return out.sort((a, b) => a.date - b.date || a.ev.time.localeCompare(b.ev.time));
   }
+  const match = (ev) => (!state.cat || ev.cat === state.cat) && (!state.q || (ev.title + " " + ev.place + " " + catById[ev.cat].label).toLowerCase().includes(state.q));
   const fmtTime = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`; };
 
+  function gcal(o) {
+    const [h, m] = o.ev.time.split(":").map(Number); const s = new Date(o.date); s.setHours(h, m); const e = new Date(s.getTime() + o.ev.dur * 60000);
+    const f = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(o.ev.title)}&dates=${f(s)}/${f(e)}&ctz=America/New_York&location=${encodeURIComponent(o.ev.place + ", Wayne, NJ")}&details=${encodeURIComponent("From Wayne Connect. Please confirm with the organizer.")}`;
+  }
   function ics(o) {
     const [h, m] = o.ev.time.split(":").map(Number);
     const s = new Date(o.date); s.setHours(h, m);
@@ -41,7 +47,7 @@
     let html = DOW.map(d => `<div class="dow" aria-hidden="true">${d}</div>`).join("");
     for (let i = 0; i < 42; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
-      const evs = EVENTS.filter(ev => (!state.cat || ev.cat === state.cat) && occursOn(ev, d));
+      const evs = EVENTS.filter(ev => match(ev) && occursOn(ev, d));
       const label = `${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}, ${evs.length} event${evs.length === 1 ? "" : "s"}`;
       html += `<button type="button" class="${d.getMonth() !== mo ? "other" : ""} ${same(d, today) ? "today" : ""}" data-date="${d.toISOString()}" aria-pressed="${state.day && same(d, state.day)}" aria-label="${label}">
         <span>${d.getDate()}</span><span class="dots">${evs.map(() => "<i></i>").join("")}</span></button>`;
@@ -64,7 +70,8 @@
           <h3 style="margin:.2em 0">${esc(o.ev.title)}</h3>
           <div style="color:var(--ink-2)">🕒 ${fmtTime(o.ev.time)}${o.ev.timeNote ? ` <em>(${esc(o.ev.timeNote)})</em>` : ""} · 📍 ${esc(o.ev.place)}</div>
           <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn btn-ghost btn-sm" data-ics="${i}">📅 Add to my calendar</button>
+            <button class="btn btn-ghost btn-sm" data-ics="${i}">📅 Download .ics</button>
+            <a class="btn btn-ghost btn-sm" href="${gcal(o)}" target="_blank" rel="noopener">Add to Google Calendar<span class="sr-only"> (opens in new tab)</span></a>
             <a class="btn btn-ghost btn-sm" href="resources.html?q=${encodeURIComponent(RESOURCES.find(r => r.id === o.ev.res)?.name || "")}">About the organizer</a>
           </div>
           <div class="src" style="font-size:.8rem;color:var(--ink-2);margin-top:6px">Published schedule ${o.ev.src.map(n => `<a href="sources.html#s${n}">[${n}]</a>`).join(" ")} · Holidays may change dates.</div>
@@ -80,6 +87,7 @@
     $("#ev-chips").innerHTML = `<button class="chip" data-cat="">All</button>` + cats.map(c => `<button class="chip" data-cat="${c}">${catById[c].icon} ${esc(catById[c].label)}</button>`).join("");
     $("#ev-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { state.cat = b.dataset.cat; render(); } });
     $("#cal").addEventListener("click", e => { const b = e.target.closest("[data-date]"); if (!b) return; const d = new Date(b.dataset.date); state.day = state.day && same(d, state.day) ? null : d; render(); $("#list-title").focus(); });
+    $("#ev-q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
     $("#prev").addEventListener("click", () => { state.month.setMonth(state.month.getMonth() - 1); render(); });
     $("#next").addEventListener("click", () => { state.month.setMonth(state.month.getMonth() + 1); render(); });
     $("#show-all").addEventListener("click", () => { state.day = null; render(); });

@@ -5,7 +5,7 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
@@ -65,6 +65,7 @@ def page(slug, title, desc, body, scripts=""):
 <script src="assets/config.js?v={VERSION}"></script>
 <script src="assets/app.js?v={VERSION}"></script>
 <script src="assets/assistant.js?v={VERSION}"></script>
+<script src="assets/interactive.js?v={VERSION}"></script>
 {scripts}
 </body>
 </html>"""

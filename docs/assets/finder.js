@@ -143,7 +143,10 @@
   }
 
   function render() {
-    const guide = state.view === "saved" ? RESOURCES.filter(r => favs().includes(r.id)) : searchGuide(state.q, state.cat);
+    let guide = state.view === "saved" ? RESOURCES.filter(r => favs().includes(r.id)) : searchGuide(state.q, state.cat);
+    const sort = $("#sort")?.value || "best";
+    if (sort === "az") guide = [...guide].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "near") guide = [...guide].sort((a, b) => (a.lat ? dist(state.center, a) : 99) - (b.lat ? dist(state.center, b) : 99));
     const live = state.live && state.view !== "saved" ? filterLive() : [];
     $("#count").textContent = `${guide.length} verified listing${guide.length === 1 ? "" : "s"}` + (state.live && state.view !== "saved" ? ` · ${live.length} live map result${live.length === 1 ? "" : "s"}` : "");
     const out = $("#results");
@@ -222,6 +225,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     if (matchMedia("(max-width:900px)").matches) $("#more-opts").open = false;
+    $("#sort").addEventListener("change", () => { render(); announce("Results sorted"); });
     $("#chips").innerHTML = `<button class="chip" data-cat="" aria-pressed="true">All</button>` + CATEGORIES.map(c => `<button class="chip" data-cat="${c.id}">${c.icon} ${esc(c.label)}</button>`).join("");
     const qEl = $("#q"); qEl.value = state.q;
     let t; qEl.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = qEl.value.trim(); render(); loadText(); }, 220); });

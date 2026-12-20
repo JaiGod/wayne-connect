@@ -94,6 +94,14 @@ const WC = (() => {
         ${r.lat && document.getElementById("map") ? `<button class="btn btn-ghost btn-sm" data-focus="${esc(r.id)}">Show on map</button>` : ""}
         <button class="btn btn-ghost btn-sm fav" data-fav="${esc(r.id)}" aria-pressed="${fav}">${fav ? "★ Saved" : "☆ Save"}<span class="sr-only"> ${esc(r.name)}</span></button>
       </div>
+      <div class="card-tools">
+        <button class="mini-btn" data-tool="listen" data-id="${esc(r.id)}" aria-pressed="false">🔊 Listen</button>
+        <button class="mini-btn" data-tool="share" data-id="${esc(r.id)}">🔗 Share</button>
+        <span style="font-size:.85rem;color:var(--ink-2);margin-left:auto">Helpful?</span>
+        <button class="mini-btn" data-tool="vote" data-v="up" data-id="${esc(r.id)}" aria-label="Yes, helpful">👍</button>
+        <button class="mini-btn" data-tool="vote" data-v="down" data-id="${esc(r.id)}" aria-label="Not helpful or outdated">👎</button>
+        <span class="vote-msg" aria-live="polite" style="font-size:.8rem;color:var(--ok)"></span>
+      </div>
       <div class="src">Verified Dec. 2026 · Sources ${cites}</div>
     </article>`;
   }
