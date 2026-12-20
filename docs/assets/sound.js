@@ -200,8 +200,8 @@
       else if (/\b(louder|volume up|turn it up)\b/.test(c)) setVol(st.vol + 0.15);
       else if (/\b(quieter|softer|volume down|turn it down)\b/.test(c)) setVol(st.vol - 0.15);
       else if (/\bmute\b/.test(c)) { st.sfx = false; store.set("sfx-on", false); $("#m-sfx").checked = false; setVol(0); }
-      else if (/\bdark (mode|theme)\b/.test(c)) { store.set("theme", "dark"); document.documentElement.dataset.theme = "dark"; }
-      else if (/\blight (mode|theme)\b/.test(c)) { store.set("theme", "light"); document.documentElement.dataset.theme = "light"; }
+      else if (/\bdark (mode|theme)\b/.test(c)) { if (document.documentElement.dataset.theme !== "dark") $("#btn-theme")?.click(); }
+      else if (/\blight (mode|theme)\b/.test(c)) { if (document.documentElement.dataset.theme === "dark") $("#btn-theme")?.click(); }
       else if (/\b(bigger|larger) text\b|zoom in/.test(c)) $("#btn-text-up").click();
       else if (/\bsmaller text\b|zoom out/.test(c)) $("#btn-text-down").click();
       else if ((m = c.match(/^(?:search|find|look up|search for)\s+(?:for\s+)?(.+)/))) location.href = "resources.html?q=" + encodeURIComponent(m[1]);

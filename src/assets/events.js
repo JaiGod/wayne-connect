@@ -33,8 +33,10 @@
     const s = new Date(o.date); s.setHours(h, m);
     const e = new Date(s.getTime() + o.ev.dur * 60000);
     const f = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
-    const txt = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wayne Connect//EN", "BEGIN:VEVENT", `UID:${o.ev.id}-${f(s)}@wayneconnect`, `DTSTAMP:${f(new Date())}`,
-      `DTSTART;TZID=America/New_York:${f(s)}`, `DTEND;TZID=America/New_York:${f(e)}`, `SUMMARY:${o.ev.title}`, `LOCATION:${o.ev.place}, Wayne, NJ`,
+    const tx = (t) => String(t).replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n"); // RFC 5545 text escaping
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""); // DTSTAMP must be UTC
+    const txt = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wayne Connect//EN", "BEGIN:VEVENT", `UID:${o.ev.id}-${f(s)}@wayneconnect`, `DTSTAMP:${stamp}`,
+      `DTSTART;TZID=America/New_York:${f(s)}`, `DTEND;TZID=America/New_York:${f(e)}`, `SUMMARY:${tx(o.ev.title)}`, `LOCATION:${tx(o.ev.place + ", Wayne, NJ")}`,
       "DESCRIPTION:From Wayne Connect. Please confirm with the organizer before attending.", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar" }));
     a.download = o.ev.id + ".ics"; document.body.appendChild(a); a.click(); a.remove();

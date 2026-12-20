@@ -110,6 +110,7 @@ section.block{padding:56px 0}
 .stat span{color:var(--ink-2)}
 .band{background:var(--surface-2)}
 .pill{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin:0 6px 6px 0}
+html:not([data-theme="dark"]) .pill:not(.brand){color:#9a3412}
 .pill.brand{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
 .notice{border-left:5px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:10px}
 .notice.danger{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
@@ -163,7 +164,7 @@ section.block{padding:56px 0}
 .crisis a.big.b2{background:var(--brand)}
 .crisis a.big.b3{background:#5b3a9c}
 .crisis a.big b{font-size:2.2rem;display:block;line-height:1.1}
-html[data-theme="dark"] .crisis a.big{color:#fff}
+html[data-theme="dark"] .crisis a.big{color:#2a0905}html[data-theme="dark"] .crisis a.big.b2{color:#06202b}html[data-theme="dark"] .crisis a.big.b3{color:#fff}
 .wizard fieldset{border:none;padding:0;margin:0 0 16px}
 .wizard legend{font-weight:700;font-size:1.15rem;margin-bottom:10px}
 .opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
@@ -266,6 +267,7 @@ html[data-theme="dark"] .hero{background:linear-gradient(175deg,#050b1c 0%,#121a
 .mini-btn:hover{color:var(--brand);border-color:var(--brand)}
 .mini-btn[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .card-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:480px){.card-tools{gap:4px}.card-tools .mini-btn{padding:4px 7px}}
 .mic{font-size:1.25rem;min-width:48px;padding:0 12px}
 .mic.listening{background:#c0587a;color:#fff;border-color:#c0587a;animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(192,88,122,.25)}}
@@ -365,45 +367,34 @@ html[data-motion="off"] .hero h1 .w,html[data-motion="off"] .rise{opacity:1;tran
 .ai-mic[aria-pressed="true"]{background:#c0587a;border-color:#c0587a;color:#fff}
 .ai-mic.live{animation:pulse 1s infinite}
 
-/* ===== The Wayne Community Tree ===== */
-.tree-band{background:radial-gradient(ellipse at 40% 30%,rgba(255,214,150,.18),transparent 60%),linear-gradient(180deg,#14163a,#24204f 55%,#1b3a3a);color:#f3f0ff}
+/* ===== The Wayne Community Tree (Blender render + lantern hotspots) ===== */
+.tree-band{background:radial-gradient(ellipse at 45% 35%,rgba(255,214,150,.14),transparent 60%),linear-gradient(180deg,#14163a,#211d47 60%,#1a2b33);color:#f3f0ff}
 .tree-band h2,.tree-band .section-head p{color:#f3f0ff}
 .tree-band .btn-ghost{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
-.tree-band .btn-ghost.on{background:#f6c453;color:#2a1a00;border-color:#f6c453}
+.tree-band .btn-ghost[aria-pressed="true"]{background:#f6c453;color:#2a1a00;border-color:#f6c453}
 .ct-layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(240px,1fr);gap:22px;align-items:center}
 @media (max-width:860px){.ct-layout{grid-template-columns:1fr}}
-.ct-svg{width:100%;height:auto;display:block;overflow:visible}
-.ct-grain{fill:none;stroke:rgba(0,0,0,.22);stroke-width:2;stroke-linecap:round}
-.ct-canopy circle{transition:opacity 1s}
-.ct-branch{animation:ctSway var(--dur,6s) ease-in-out infinite alternate}
-@keyframes ctSway{from{transform:rotate(calc(var(--sway) * -1))}to{transform:rotate(var(--sway))}}
-.ct-cord{stroke:#d8c7a0;stroke-width:2}
-.ct-cap{fill:#5b3b22}
-.ct-body{stroke:rgba(255,255,255,.55);stroke-width:2;opacity:.78;transition:opacity .3s,filter .3s}
-.ct-halo{opacity:calc(.12 + var(--beat,0) * .5);transition:opacity .4s}
-.ct-ico{font-size:22px;pointer-events:none}
-.ct-name{font:700 13px "Atkinson Hyperlegible",sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(10,10,40,.75);stroke-width:4px;pointer-events:none}
-.ct-lantern{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:50% 0;animation:ctSwing 3.4s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.37s)}
-@keyframes ctSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-.ct-lantern:hover .ct-body,.ct-lantern:focus-visible .ct-body,.ct-lantern.on .ct-body{opacity:1;filter:brightness(1.25) drop-shadow(0 0 10px var(--c))}
-.ct-lantern:hover .ct-halo,.ct-lantern:focus-visible .ct-halo,.ct-lantern.on .ct-halo{opacity:.85}
-.ct-lantern:focus-visible .ct-body{stroke:#fff;stroke-width:4}
-.ct-lantern.picked .ct-body{stroke:#fff;stroke-width:3.5}
-.ct-flies circle{fill:#fff6b0;filter:drop-shadow(0 0 4px #ffe066);animation:ctFly var(--t) ease-in-out infinite alternate,ctBlink 2.2s ease-in-out infinite;animation-delay:var(--d)}
-@keyframes ctFly{to{transform:translate(var(--dx),var(--dy))}}
-@keyframes ctBlink{0%,100%{opacity:.15}50%{opacity:1}}
-.ct-note path{fill:#9ae6b4;stroke:#276749;stroke-width:1.5;cursor:help}
-.ct-note.new path{animation:ctDrop 1s cubic-bezier(.2,.9,.3,1.4)}
+.ct-pic{position:relative;aspect-ratio:1200/1030}
+.ct-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 1.2s ease}
+.ct-lit{opacity:0}
+#community-tree.glowing .ct-lit{opacity:1}
+#community-tree.glowing .ct-day{opacity:0}
+.ct-spot{position:absolute;width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0}
+.ct-spot::before{content:"";position:absolute;inset:-18%;border-radius:50%;box-shadow:0 0 0 0 var(--c);opacity:0;transition:opacity .25s,box-shadow .25s}
+.ct-spot:hover::before,.ct-spot:focus-visible::before,.ct-spot.picked::before{opacity:1;box-shadow:0 0 0 3px #fff,0 0 26px 8px var(--c)}
+.ct-spot:focus-visible{outline:none}
+.ct-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);white-space:nowrap;font:700 .78rem "Atkinson Hyperlegible",sans-serif;color:#fff;background:rgba(12,10,35,.82);border:1px solid var(--c);border-radius:999px;padding:.15em .6em;opacity:0;transition:opacity .2s;pointer-events:none}
+.ct-spot:hover .ct-tag,.ct-spot:focus-visible .ct-tag,.ct-spot.picked .ct-tag{opacity:1}
+@media (hover:none){.ct-tag{opacity:.9;font-size:.66rem}}
+.ct-flies{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#community-tree.glowing .ct-flies{opacity:1}
+.ct-flies i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff3a0;box-shadow:0 0 8px 2px #ffd84d;animation:ctFly var(--t) ease-in-out infinite alternate,ctBlink 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes ctFly{to{transform:translate(30px,-22px)}}
+@keyframes ctBlink{0%,100%{opacity:.1}50%{opacity:1}}
+.ct-leaves{position:absolute;inset:0;pointer-events:none}
+.ct-leaf{position:absolute;font-size:clamp(12px,1.6vw,18px);pointer-events:auto;cursor:help;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.ct-leaf.new{animation:ctDrop 1s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes ctDrop{from{transform:translateY(-60px);opacity:0}}
-/* grow in */
-#community-tree:not(.grown) .ct-branches,#community-tree:not(.grown) .ct-canopy,#community-tree:not(.grown) .ct-lanterns{opacity:0}
-#community-tree.grown .ct-canopy{animation:ctFade 1.4s ease-out both .5s}
-#community-tree.grown .ct-branches{animation:ctFade 1s ease-out both .2s}
-#community-tree.grown .ct-lanterns{animation:ctFade 1s ease-out both 1.1s}
-@keyframes ctFade{from{opacity:0;transform:translateY(12px)}}
-#community-tree.glowing .ct-canopy circle{opacity:.9}
-#community-tree.glowing .ct-svg{filter:drop-shadow(0 0 24px rgba(255,214,120,.25))}
-/* info card */
 .ct-info{--c:#f6c453;background:rgba(255,255,255,.96);color:#1c1b2e;border-top:6px solid var(--c);min-height:260px}
 .ct-info h3{margin:.2em 0}
 .ct-info ul{padding-left:1.1em;margin:.6em 0 1em}.ct-info li{margin:.25em 0}
@@ -415,4 +406,4 @@ html[data-theme="dark"] .ct-info{background:#1d2133;color:#eef}
 .ct-list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .ct-list li{background:rgba(154,230,180,.18);border:1px solid rgba(154,230,180,.5);border-radius:999px;padding:.25em .8em;font-size:.92rem}
 .tree-band .muted{color:#cfc9ee}
-html[data-motion="off"] .ct-branch,html[data-motion="off"] .ct-lantern,html[data-motion="off"] .ct-flies circle{animation:none}
+html[data-motion="off"] .ct-flies i,html[data-motion="off"] .ct-leaf.new{animation:none}
