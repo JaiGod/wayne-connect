@@ -2,6 +2,9 @@
   command = "python3 build.py"
   publish = "docs"
   functions = "netlify/functions"
+  # Netlify only hosts the AI guide here (the public site is on GitHub Pages), so only spend
+  # deploy credits when the AI function or the data it reads actually changes.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify/ src/assets/data.js netlify.toml"
 
 [functions]
   node_bundler = "esbuild"
@@ -12,4 +15,4 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
+    Permissions-Policy = "camera=(), microphone=(self), geolocation=(self)"
