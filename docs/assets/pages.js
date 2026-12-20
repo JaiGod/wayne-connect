@@ -76,35 +76,11 @@
     show();
   }
 
-  function about() {
-    const draw = () => {
-      const m = store.get("metrics", {}); const pv = Object.values(m.pageviews || {}).reduce((a, b) => a + b, 0);
-      const conv = (m.calls || 0) + (m.directions || 0) + (m.websites || 0) + (m.favorites || 0);
-      const zeroTotal = Object.values(m.zero || {}).reduce((a, b) => a + b, 0);
-      const zr = m.searches ? Math.round(zeroTotal / m.searches * 100) : 0;
-      const tiles = [["Sessions", m.sessions || 0], ["Page views", pv], ["Searches", m.searches || 0], ["Zero-result rate", zr + "%"], ["Conversion events", conv], ["AI questions", m.ai || 0]];
-      $("#dash").innerHTML = tiles.map(([k, v]) => `<div class="card stat"><b>${v}</b><span>${k}</span></div>`).join("");
-      const z = Object.entries(m.zero || {}).sort((a, b) => b[1] - a[1]);
-      $("#dash-zero").textContent = z.length ? z.map(([w, n]) => `“${w}” ×${n}`).join(" · ") : "None yet. Try searching for something unusual on the Find Resources page.";
-    };
-    $("#dash-refresh").onclick = draw;
-    $("#dash-reset").onclick = () => { store.set("metrics", { pageviews: {}, zero: {}, firstSeen: Date.now() }); draw(); announce("Usage data reset"); };
-    $("#dash-vitals").onclick = () => {
-      const nav = performance.getEntriesByType("navigation")[0];
-      const lcpEntries = performance.getEntriesByType("largest-contentful-paint");
-      const lcp = lcpEntries.length ? lcpEntries[lcpEntries.length - 1].startTime : null;
-      const shifts = performance.getEntriesByType("layout-shift").filter(e => !e.hadRecentInput).reduce((s, e) => s + e.value, 0);
-      $("#vitals-out").textContent = `Page fully loaded in ${nav ? Math.round(nav.loadEventEnd || nav.domComplete) : "?"} ms · DOM ready in ${nav ? Math.round(nav.domContentLoadedEventEnd) : "?"} ms` + (lcp ? ` · LCP ${Math.round(lcp)} ms` : "") + ` · Layout shift ${shifts.toFixed(3)}`;
-    };
-    try { new PerformanceObserver(() => {}).observe({ type: "largest-contentful-paint", buffered: true }); new PerformanceObserver(() => {}).observe({ type: "layout-shift", buffered: true }); } catch { /* not supported */ }
-    draw();
-  }
-
   function sources() {
     $("#source-list").innerHTML = Object.entries(SOURCES).map(([n, [t, u]]) =>
       `<li id="s${n}" value="${n}">${esc(t)}. <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join("");
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   }
 
-  document.addEventListener("DOMContentLoaded", () => ({ index: home, help, about, sources }[page]?.()));
+  document.addEventListener("DOMContentLoaded", () => ({ index: home, help, sources }[page]?.()));
 })();

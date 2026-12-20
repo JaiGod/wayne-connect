@@ -73,13 +73,14 @@ const WC = (() => {
   }
 
   const telHref = (p) => "tel:" + p.replace(/ext\.?\s*(\d+)/i, ",$1").replace(/[^\d,+]/g, "");
-  const dirHref = (addr) => "https://www.openstreetmap.org/search?query=" + encodeURIComponent(addr);
+  /* Google Maps directions: opens the Maps app on phones and turn-by-turn directions on computers. */
+  const dirHref = (dest) => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(String(dest).replace(/\s*\([^)]*\)/g, "").split(" or ")[0]);
 
   function resourceCard(r) {
     const fav = favs().includes(r.id);
     const cats = r.cats.map(c => `<span class="pill brand">${catById[c].icon} ${esc(catById[c].label)}</span>`).join("");
     const cites = r.src.map(n => `<a href="sources.html#s${n}" aria-label="Source ${n}">[${n}]</a>`).join(" ");
-    const mappable = /\d/.test(r.address) && /NJ/.test(r.address);
+    const mappable = /\d/.test(r.address) && /NJ/.test(r.address) && !/PO Box/i.test(r.address);
     return `<article class="card res" id="r-${esc(r.id)}">
       <div>${cats}</div>
       <h3>${esc(r.name)}</h3>
@@ -93,6 +94,7 @@ const WC = (() => {
         ${r.phone ? `<a class="btn btn-primary btn-sm" href="${telHref(r.phone)}">Call</a>` : ""}
         ${r.url ? `<a class="btn btn-ghost btn-sm" data-kind="website" href="${esc(r.url)}" target="_blank" rel="noopener">Website<span class="sr-only"> for ${esc(r.name)} (opens in new tab)</span></a>` : ""}
         ${mappable ? `<a class="btn btn-ghost btn-sm" data-kind="directions" href="${dirHref(r.address)}" target="_blank" rel="noopener">Directions<span class="sr-only"> (opens in new tab)</span></a>` : ""}
+        ${r.lat && document.getElementById("map") ? `<button class="btn btn-ghost btn-sm" data-focus="${esc(r.id)}">Show on map</button>` : ""}
         <button class="btn btn-ghost btn-sm fav" data-fav="${esc(r.id)}" aria-pressed="${fav}">${fav ? "★ Saved" : "☆ Save"}<span class="sr-only"> ${esc(r.name)}</span></button>
       </div>
       <div class="src">Verified Dec. 2026 · Sources ${cites}</div>

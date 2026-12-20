@@ -1,6 +1,6 @@
 title: Find Resources
 description: Search verified Wayne, NJ community resources and live OpenStreetMap data for food, health, seniors, recreation, housing and more.
-scripts: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="assets/finder.js?v=1.0.0"></script>
+scripts: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="assets/finder.js?v=1.1.0"></script>
 ---
 <section class="block" style="padding-bottom:0"><div class="wrap">
   <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Find resources</h1>
@@ -26,6 +26,7 @@ scripts: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lea
 
   <div>
     <div id="map" role="region" aria-label="Map of live community places"></div>
+    <p style="font-size:.9rem;margin:8px 0 0;color:var(--ink-2)"><span aria-hidden="true" style="color:#0b5470">●</span> Verified listing &nbsp; <span aria-hidden="true" style="color:#c2410c">●</span> Live map result</p>
     <p class="status" id="live-status" aria-live="polite">Loading live data…</p>
     <div class="tabs" role="tablist" aria-label="Result views">
       <button role="tab" data-view="all" aria-selected="true">All results</button>

@@ -275,5 +275,9 @@ const SOURCES = {
   40: ["Nielsen Norman Group — Usability 101", "https://www.nngroup.com/articles/usability-101-introduction-to-usability/"]
 };
 
+/* Map coordinates for verified addresses (geocoded with OpenStreetMap Nominatim, Dec. 2026). */
+const GEO = {"town-hall": [40.92908, -74.23145], "health-dept": [40.92908, -74.23145], "social-services": [40.92908, -74.23145], "calvary-pantry": [40.92885, -74.22598], "jfcs-pantry": [40.95503, -74.21139], "wafaa": [40.9463, -74.22753], "parks-rec": [40.95052, -74.22078], "community-center": [40.95052, -74.22078], "library-main": [40.92856, -74.23201], "library-preakness": [40.96026, -74.23411], "wacci": [40.96659, -74.25483], "golden-age": [40.91134, -74.25766], "mha-passaic": [40.95052, -74.22078], "crisis-center": [40.90361, -74.16573], "affordable-housing": [40.92908, -74.23145], "dpw": [40.91026, -74.25245], "vital-records": [40.92908, -74.23145], "animal-control": [40.92908, -74.23145], "wpu-library": [40.94402, -74.19952], "prevention": [40.94402, -74.19952], "med-drop": [40.92908, -74.23145]};
+RESOURCES.forEach(r => { if (GEO[r.id]) [r.lat, r.lon] = GEO[r.id]; });
+
 /* Lets the server-side AI function reuse this exact data (single source of truth). */
 if (typeof module !== "undefined") module.exports = { TOWN, CATEGORIES, RESOURCES, EVENTS, SOURCES };

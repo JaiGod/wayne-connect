@@ -5,7 +5,7 @@
   const { $, $$, esc, resourceCard, searchGuide, catById, track, store, announce, favs } = WC;
   const params = new URLSearchParams(location.search);
   const state = { q: params.get("q") || "", cat: params.get("cat") || "", live: store.get("live", true), radius: +store.get("radius", 5000),
-                  center: store.get("center", { lat: TOWN.lat, lon: TOWN.lon, name: "Wayne, NJ" }), view: "all", liveItems: [], map: null, layer: null };
+                  center: store.get("center", { lat: TOWN.lat, lon: TOWN.lon, name: "Wayne, NJ" }), view: "all", liveItems: [], textItems: [], map: null, layer: null };
 
   // OSM tags that represent community resources, mapped to our categories
   const OSM = {
@@ -20,7 +20,7 @@
     transport:  ['nwr["public_transport"="station"]', 'nwr["amenity"~"^(bus_station|ferry_terminal)$"]', 'nwr["park_ride"]'],
     youth:      ['nwr["amenity"~"^(childcare|kindergarten|community_centre)$"]', 'nwr["leisure"="playground"]["name"]']
   };
-  const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+  const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 
   function osmCategory(t) {
     const a = t.amenity, l = t.leisure, h = t.healthcare;
@@ -44,32 +44,58 @@
     if (cached && Date.now() - cached.t < 6 * 3600e3) return cached.items;
     const around = `(around:${state.radius},${state.center.lat},${state.center.lon})`;
     const body = `[out:json][timeout:25];(${cats.flatMap(c => OSM[c]).map(s => s + around + ";").join("")});out center tags 400;`;
-    let lastErr;
-    for (const url of ENDPOINTS) {
-      try {
-        const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 20000);
-        const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(body), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctrl.signal });
-        clearTimeout(to);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const json = await res.json();
-        const seen = new Set();
-        const items = json.elements.map(el => {
-          const t = el.tags || {}; if (!t.name) return null;
-          const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon; if (lat == null) return null;
-          const k = t.name.toLowerCase(); if (seen.has(k)) return null; seen.add(k);
-          const addr = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ");
-          const city = t["addr:city"] || "";
-          return { id: "osm-" + el.type + el.id, name: t.name, cat: osmCategory(t), lat, lon,
-                   address: addr ? `${addr}${city ? ", " + city : ""}` : "", phone: t.phone || t["contact:phone"] || "",
-                   url: t.website || t["contact:website"] || "", hours: t.opening_hours || "", kind: (t.amenity || t.leisure || t.healthcare || t.public_transport || t.office || t.social_facility || "").replace(/_/g, " "),
-                   osm: `https://www.openstreetmap.org/${el.type}/${el.id}` };
-        }).filter(Boolean);
-        store.set(key, { t: Date.now(), items });
-        return items;
-      } catch (e) { lastErr = e; }
-    }
-    if (cached) return cached.items;
-    throw lastErr || new Error("Live data unavailable");
+    // Ask every public Overpass mirror at once and use the first valid answer.
+    // (The main server is often busy; one mirror can reply with an HTML error page.)
+    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 35000);
+    const ask = async (url) => {
+      const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(body), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctrl.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const json = await res.json();
+      if (!Array.isArray(json.elements)) throw new Error("bad data");
+      return json;
+    };
+    try {
+      const json = await Promise.any(ENDPOINTS.map(ask));
+      clearTimeout(to); ctrl.abort();
+      const seen = new Set();
+      const items = json.elements.map(el => {
+        const t = el.tags || {}; if (!t.name) return null;
+        const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon; if (lat == null) return null;
+        const k = t.name.toLowerCase(); if (seen.has(k)) return null; seen.add(k);
+        const addr = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ");
+        const city = t["addr:city"] || "";
+        return { id: "osm-" + el.type + el.id, name: t.name, cat: osmCategory(t), lat, lon,
+                 address: addr ? `${addr}${city ? ", " + city : ""}` : "", phone: t.phone || t["contact:phone"] || "",
+                 url: t.website || t["contact:website"] || "", hours: t.opening_hours || "", kind: (t.amenity || t.leisure || t.healthcare || t.public_transport || t.office || t.social_facility || "").replace(/_/g, " "),
+                 osm: `https://www.openstreetmap.org/${el.type}/${el.id}` };
+      }).filter(Boolean);
+      store.set(key, { t: Date.now(), items });
+      return items;
+    } catch (e) { clearTimeout(to); if (cached) return cached.items; throw e; }
+  }
+
+  /* Free-text live search: anything the person types (e.g. "karate", "food bank", "urgent care")
+     is looked up in OpenStreetMap's Nominatim search, limited to the area around the chosen center. */
+  async function searchText(q) {
+    if (!q || q.length < 3) return [];
+    const key = `nom:${q.toLowerCase()}:${state.center.lat.toFixed(2)},${state.center.lon.toFixed(2)}:${state.radius}`;
+    const cached = store.get(key, null);
+    if (cached && Date.now() - cached.t < 6 * 3600e3) return cached.items;
+    const d = state.radius / 111000 * 1.3, c = state.center;
+    const box = [c.lon - d * 1.3, c.lat + d, c.lon + d * 1.3, c.lat - d].map(n => n.toFixed(4)).join(",");
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=25&bounded=1&addressdetails=1&extratags=1&viewbox=${box}&q=${encodeURIComponent(q)}`, { headers: { "Accept-Language": "en" } });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    const items = rows.filter(r => r.name).map(r => {
+      const a = r.address || {}, t = r.extratags || {};
+      const cat = osmCategory({ [r.category]: r.type, amenity: r.category === "amenity" ? r.type : undefined, leisure: r.category === "leisure" ? r.type : undefined, healthcare: r.category === "healthcare" ? r.type : undefined });
+      return { id: "nom-" + r.osm_type + r.osm_id, name: r.name, cat, lat: +r.lat, lon: +r.lon,
+        address: [a.house_number, a.road].filter(Boolean).join(" ") + (a.town || a.city || a.village ? ", " + (a.town || a.city || a.village) : ""),
+        phone: t.phone || t["contact:phone"] || "", url: t.website || t["contact:website"] || "", hours: t.opening_hours || "",
+        kind: (r.type || "").replace(/_/g, " "), osm: `https://www.openstreetmap.org/${r.osm_type}/${r.osm_id}` };
+    });
+    store.set(key, { t: Date.now(), items });
+    return items;
   }
 
   const dist = (a, b) => { const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
@@ -89,7 +115,7 @@
       <div class="actions">
         ${x.phone ? `<a class="btn btn-primary btn-sm" href="${WC.telHref(x.phone)}">Call</a>` : ""}
         ${/^https?:/.test(x.url) ? `<a class="btn btn-ghost btn-sm" data-kind="website" href="${esc(x.url)}" target="_blank" rel="noopener">Website<span class="sr-only"> (opens in new tab)</span></a>` : ""}
-        <a class="btn btn-ghost btn-sm" data-kind="directions" href="https://www.openstreetmap.org/directions?to=${x.lat},${x.lon}" target="_blank" rel="noopener">Directions<span class="sr-only"> (opens in new tab)</span></a>
+        <a class="btn btn-ghost btn-sm" data-kind="directions" href="${WC.dirHref(x.lat + "," + x.lon)}" target="_blank" rel="noopener">Directions<span class="sr-only"> (opens in new tab)</span></a>
         <button class="btn btn-ghost btn-sm" data-focus="${esc(x.id)}">Show on map</button>
       </div>
       <div class="src">Community-mapped data · <a href="${x.osm}" target="_blank" rel="noopener">OpenStreetMap record</a> [<a href="sources.html#s35">35</a>]</div>
@@ -98,9 +124,22 @@
 
   function filterLive() {
     const words = state.q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-    return state.liveItems.filter(x => (!state.cat || x.cat === state.cat) &&
-      (!words.length || words.some(w => (x.name + " " + x.kind + " " + catById[x.cat].label).toLowerCase().includes(w))))
-      .sort((a, b) => dist(state.center, a) - dist(state.center, b));
+    const fromCats = state.liveItems.filter(x => (!state.cat || x.cat === state.cat) &&
+      (!words.length || words.some(w => (x.name + " " + x.kind + " " + catById[x.cat].label).toLowerCase().includes(w))));
+    const seen = new Set(), out = [];
+    for (const x of [...state.textItems, ...fromCats]) { const k = x.name.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(x); } }
+    return out.sort((a, b) => dist(state.center, a) - dist(state.center, b));
+  }
+
+  let textTimer;
+  function loadText() {
+    clearTimeout(textTimer);
+    if (!state.live || !state.q) { state.textItems = []; return; }
+    textTimer = setTimeout(async () => {
+      try { state.textItems = await searchText(state.q); } catch { state.textItems = []; }
+      render();
+      if (state.textItems.length) $("#live-status").textContent = `Live: found ${state.textItems.length} places matching “${state.q}” plus ${state.liveItems.length} nearby community places.`;
+    }, 700);
   }
 
   function render() {
@@ -116,7 +155,7 @@
         + `<div class="card" style="margin-top:24px"><h3>Search further</h3>${externalLinks()}</div>`;
     }
     $$(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.cat === state.cat));
-    drawMap(live);
+    drawMap(live, guide);
     const u = new URL(location); state.q ? u.searchParams.set("q", state.q) : u.searchParams.delete("q"); state.cat ? u.searchParams.set("cat", state.cat) : u.searchParams.delete("cat");
     history.replaceState(null, "", u);
   }
@@ -131,7 +170,7 @@
     </div>`;
   }
 
-  function drawMap(live) {
+  function drawMap(live, guide = []) {
     if (!window.L) { $("#map").innerHTML = `<p style="padding:16px">The map needs an internet connection. The list still works offline.</p>`; return; }
     if (!state.map) {
       state.map = L.map("map", { scrollWheelZoom: false }).setView([state.center.lat, state.center.lon], 13);
@@ -140,9 +179,14 @@
     }
     state.layer.clearLayers(); state.markers = {};
     L.circle([state.center.lat, state.center.lon], { radius: state.radius, color: "#0b5470", weight: 1, fillOpacity: .04 }).addTo(state.layer);
+    guide.filter(r => r.lat).forEach(r => {
+      const m = L.circleMarker([r.lat, r.lon], { radius: 9, color: "#fff", weight: 2, fillColor: "#0b5470", fillOpacity: 1 })
+        .bindPopup(`<b>${esc(r.name)}</b><br>✅ Verified listing<br>${esc(r.address)}${r.phone ? "<br>" + esc(r.phone) : ""}<br><a href="${WC.dirHref(r.address)}" target="_blank" rel="noopener">Directions</a>`);
+      m.addTo(state.layer); state.markers[r.id] = m;
+    });
     live.slice(0, 200).forEach(x => {
       const m = L.circleMarker([x.lat, x.lon], { radius: 7, color: "#fff", weight: 2, fillColor: "#c2410c", fillOpacity: .95 })
-        .bindPopup(`<b>${esc(x.name)}</b><br>${esc(catById[x.cat].label)}${x.address ? "<br>" + esc(x.address) : ""}<br><a href="https://www.openstreetmap.org/directions?to=${x.lat},${x.lon}" target="_blank" rel="noopener">Directions</a>`);
+        .bindPopup(`<b>${esc(x.name)}</b><br>${esc(catById[x.cat].label)}${x.address ? "<br>" + esc(x.address) : ""}<br><a href="${WC.dirHref(x.lat + "," + x.lon)}" target="_blank" rel="noopener">Directions</a>`);
       m.addTo(state.layer); state.markers[x.id] = m;
     });
   }
@@ -152,9 +196,11 @@
     if (!state.live) { state.liveItems = []; st.textContent = "Live map data is off."; st.className = "status"; render(); return; }
     if (!navigator.onLine) { st.textContent = "You're offline. Showing the saved local guide."; st.className = "status"; }
     st.textContent = "Searching live community map data…"; st.className = "status";
+    render(); // show verified results and the selected category right away; live results join when ready
     try {
       state.liveItems = await fetchLive();
-      st.textContent = `Live: ${state.liveItems.length} places found near ${state.center.name}.`; st.className = "status live-on";
+      st.textContent = `Live: ${state.liveItems.length} community places found near ${state.center.name}.`; st.className = "status live-on";
+      loadText();
       announce(`${state.liveItems.length} live places loaded`);
     } catch {
       state.liveItems = []; st.textContent = "Live map data is unavailable right now. The verified guide still works."; st.className = "status";
@@ -178,9 +224,9 @@
     if (matchMedia("(max-width:900px)").matches) $("#more-opts").open = false;
     $("#chips").innerHTML = `<button class="chip" data-cat="" aria-pressed="true">All</button>` + CATEGORIES.map(c => `<button class="chip" data-cat="${c.id}">${c.icon} ${esc(c.label)}</button>`).join("");
     const qEl = $("#q"); qEl.value = state.q;
-    let t; qEl.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = qEl.value.trim(); render(); }, 220); });
-    $("#search-form").addEventListener("submit", e => { e.preventDefault(); state.q = qEl.value.trim(); if (!state.q) return; track("searches"); render(); if (!searchGuide(state.q, state.cat).length && !filterLive().length) track("zero", state.q.toLowerCase()); $("#results").focus(); });
-    $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; state.cat = b.dataset.cat; state.view = "all"; setTab("all"); loadLive(); });
+    let t; qEl.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = qEl.value.trim(); render(); loadText(); }, 220); });
+    $("#search-form").addEventListener("submit", e => { e.preventDefault(); state.q = qEl.value.trim(); if (!state.q) return; track("searches"); render(); loadText(); if (!searchGuide(state.q, state.cat).length && !filterLive().length) track("zero", state.q.toLowerCase()); $("#results").focus(); });
+    $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; state.cat = b.dataset.cat; state.view = "all"; setTab("all"); render(); announce(`${b.textContent.trim()} selected`); loadLive(); });
     const liveEl = $("#live-toggle"); liveEl.checked = state.live;
     liveEl.addEventListener("change", () => { state.live = liveEl.checked; store.set("live", state.live); loadLive(); });
     const rad = $("#radius"); rad.value = String(state.radius);
@@ -198,6 +244,6 @@
     $("#results").addEventListener("click", e => { const b = e.target.closest("[data-focus]"); if (!b) return; const m = state.markers?.[b.dataset.focus]; if (m) { $("#map").scrollIntoView({ behavior: "smooth", block: "center" }); state.map.setView(m.getLatLng(), 16); m.openPopup(); } });
     $("#print-list").addEventListener("click", () => { setTab("saved"); render(); setTimeout(print, 100); });
     if (state.q) { track("searches"); if (!searchGuide(state.q, state.cat).length) track("zero", state.q.toLowerCase()); }
-    render(); loadLive();
+    render(); loadLive(); loadText();
   });
 })();
