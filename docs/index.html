@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=1.18.1">
+<link rel="stylesheet" href="assets/style.css?v=1.19.0">
 <script>/* apply saved theme before paint to avoid a flash */try{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);var mo=JSON.parse(localStorage.getItem('wc:motion'));r.dataset.motion=mo||'on';}catch(e){}</script>
 </head>
 <body data-page="index">
@@ -106,6 +106,21 @@
   <div class="grid g-5" id="cat-tiles"></div>
 </div></section>
 
+<section class="block tree-band" id="community-tree" aria-labelledby="ct-h"><div class="wrap">
+  <div class="section-head"><div><h2 id="ct-h">The Wayne Community Tree</h2><p>Its roots are the sources behind every listing, its trunk is the community, and each branch holds a lantern for one kind of help. Choose a lantern to see what grows there.</p></div>
+    <button class="btn btn-ghost" id="ct-light" type="button" aria-pressed="false">✨ Light the tree</button></div>
+  <div class="ct-layout">
+    <div class="ct-stage"></div>
+    <aside class="card ct-info" aria-live="polite"><div class="ct-badge" aria-hidden="true">🌳</div><h3>Pick a lantern</h3><p>Every lantern is a category of local help. Its color matches its branch, and the number tells you how many verified places it holds.</p></aside>
+  </div>
+  <form class="ct-form" id="ct-form">
+    <label for="ct-note"><b>Hang a leaf:</b> what do you love about Wayne?</label>
+    <div class="ct-row"><input id="ct-note" maxlength="80" placeholder="The trails at High Mountain…" autocomplete="off"><button class="btn btn-primary" type="submit">🍃 Hang it</button></div>
+    <small id="ct-count"></small><ul id="ct-notes" class="ct-list"></ul>
+    <small class="muted">Leaves stay on this device only and are never sent anywhere.</small>
+  </form>
+</div></section>
+
 <section class="block band"><div class="wrap">
   <div class="grid g-2" style="align-items:center">
     <div>
@@ -153,13 +168,12 @@
   </div>
   <small>Created by Jaineil Rana for FBLA Website Design 2026–2027 (Community Resource Website). Information was verified from the cited sources in December 2026; services can change, so please confirm with each provider. This independent student project is not affiliated with the Township of Wayne. Map data © OpenStreetMap contributors.</small>
 </div></footer>
-<script src="assets/data.js?v=1.18.1"></script>
-<script src="assets/config.js?v=1.18.1"></script>
-<script src="assets/app.js?v=1.18.1"></script>
-<script src="assets/assistant.js?v=1.18.1"></script>
-<script src="assets/interactive.js?v=1.18.1"></script>
-<script src="assets/sound.js?v=1.18.1"></script>
-<script src="assets/nav.js?v=1.18.1"></script>
-<script src="assets/pages.js?v=1.18.1"></script>
+<script src="assets/data.js?v=1.19.0"></script>
+<script src="assets/config.js?v=1.19.0"></script>
+<script src="assets/app.js?v=1.19.0"></script>
+<script src="assets/assistant.js?v=1.19.0"></script>
+<script src="assets/interactive.js?v=1.19.0"></script>
+<script src="assets/sound.js?v=1.19.0"></script>
+<script src="assets/pages.js?v=1.19.0"></script><script src="assets/tree.js?v=1.19.0"></script>
 </body>
 </html>
