@@ -5,13 +5,22 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.16.0"
+VERSION = "1.17.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
 LOGO = """<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0b5470"/>
 <path d="M24 9c-6.6 0-12 5.2-12 11.7 0 8.4 12 18.3 12 18.3s12-9.9 12-18.3C36 14.2 30.6 9 24 9z" fill="#fbf8f3"/>
 <path d="M17.5 22.5 24 17l6.5 5.5V29h-4.2v-4.3h-4.6V29h-4.2z" fill="#c2410c"/></svg>"""
+
+CHAPTERS = {"index": ("I", "Welcome"), "resources": ("II", "Find Resources"), "events": ("III", "Events"), "help": ("IV", "Get Help Now"), "purpose": ("V", "Purpose"), "sources": ("VI", "Sources")}
+
+def leaf(slug, title):
+    num, name = CHAPTERS.get(slug, ("", title))
+    n = list(CHAPTERS).index(slug) + 1 if slug in CHAPTERS else 1
+    return f"""<div class="leaf-wrap" aria-hidden="true"><div class="leaf"><div class="leaf-front">
+  <div class="leaf-page"><small>Chapter {num}</small><b>{name}</b><span class="orn">✦ ❦ ✦</span><em>Wayne Connect · Community Resource Hub</em><i>{n}</i></div>
+</div><div class="leaf-back"></div></div></div>"""
 
 def page(slug, title, desc, body, scripts=""):
     nav = "".join(f'<li><a href="{s}.html"{" aria-current=\"page\"" if s == slug else ""}>{label}</a></li>' for s, label in NAV)
@@ -30,7 +39,7 @@ def page(slug, title, desc, body, scripts=""):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="assets/style.css?v={VERSION}">
-<script>/* apply saved theme before paint to avoid a flash */try{{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);var mo=JSON.parse(localStorage.getItem('wc:motion'));r.dataset.motion=mo||'on';if(r.dataset.motion!=='off'){{r.classList.add('flip');setTimeout(function(){{r.classList.remove('flip')}},1600);}}}}catch(e){{}}</script>
+<script>/* apply saved theme before paint to avoid a flash */try{{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);var mo=JSON.parse(localStorage.getItem('wc:motion'));r.dataset.motion=mo||'on';if(r.dataset.motion!=='off'){{r.classList.add('flip');setTimeout(function(){{r.classList.remove('flip')}},1900);}}}}catch(e){{}}</script>
 </head>
 <body data-page="{slug}">
 <div id="splash" role="presentation">
@@ -100,6 +109,7 @@ def page(slug, title, desc, body, scripts=""):
   <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav"><span aria-hidden="true">☰</span> Menu</button>
   <nav class="nav" id="site-nav" aria-label="Main"><ul>{nav}</ul></nav>
 </div></header>
+{leaf(slug, title)}
 <main id="main" tabindex="-1">
 {body}
 </main>
