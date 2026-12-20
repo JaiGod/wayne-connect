@@ -88,6 +88,21 @@
     });
   }
 
+  /* ---------- Animated hero headline: words rise in, underline swoosh, sparkle burst ---------- */
+  function heroTitle() {
+    const h = $(".hero h1"); if (!h || h.dataset.anim) return; h.dataset.anim = "1";
+    h.setAttribute("aria-label", h.textContent.trim());
+    let i = 0;
+    const wrap = (text, extra = "") => text.split(/(\s+)/).map(t => /^\s+$/.test(t) || !t ? t : `<span class="w ${extra}" aria-hidden="true" style="--i:${i++}">${t}</span>`).join("");
+    const parts = [...h.childNodes].map(n => n.nodeType === 3 ? wrap(n.textContent) : n.classList?.contains("shimmer") ? `<span class="hl">${wrap(n.textContent, "shimmer")}<svg class="swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 4, 140 4, 200 12 S 280 22, 296 8"/></svg></span>` : n.outerHTML);
+    h.innerHTML = parts.join("") + `<span class="burst" aria-hidden="true">${"✦".repeat(8).split("").map((c, k) => `<i style="--a:${k * 45}deg;--d:${k % 2 ? 34 : 52}px">${c}</i>`).join("")}</span>`;
+    h.style.setProperty("--n", i);
+    // Replay the reveal when the headline is clicked, just for fun
+    h.addEventListener("click", () => { h.classList.remove("go"); void h.offsetWidth; h.classList.add("go"); });
+    requestAnimationFrame(() => h.classList.add("go"));
+    document.querySelectorAll(".hero .pill, .hero .lead, .hero-search, .hero .quick").forEach((el, k) => { el.classList.add("rise"); el.style.setProperty("--d", (k === 0 ? 0 : 700 + k * 150) + "ms"); });
+  }
+
   /* ---------- Sparkle burst on buttons ---------- */
   function sparkles() {
     if (calm) return;
@@ -184,5 +199,5 @@
     document.body.appendChild(b); addEventListener("scroll", () => b.hidden = scrollY < 700, { passive: true });
   }
 
-  document.addEventListener("DOMContentLoaded", () => { starfield(); sky(); sparkles(); trail(); headingStars(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
+  document.addEventListener("DOMContentLoaded", () => { heroTitle(); starfield(); sky(); sparkles(); trail(); headingStars(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
 })();
