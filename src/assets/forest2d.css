@@ -1,0 +1,58 @@
+/* Wayne Connect — 2D Blender artwork (flat orthographic renders; source: src/scene/art2d.py).
+   Loaded after forest.css. Every image here is decoration: text never depends on one, and all of
+   them are switched off in Simple view and High contrast (section 7). */
+
+/* ---------- 1. Vine divider under the heading that opens a section (replaces the drawn vine) ---------- */
+.section-head h2::after,.band>.wrap>h2::after{width:min(300px,100%);height:30px;margin-top:4px;background:url(forest2d/vine-divider.webp) no-repeat left center/contain;
+  -webkit-mask:none;mask:none}
+
+/* ---------- 2. Category tiles: the icon sits on a turned oak medallion ---------- */
+#cat-tiles .cat-tile .ico{display:grid;place-items:center;width:68px;height:68px;margin:-2px 0 4px -4px;font-size:1.75rem;line-height:1;
+  background:url(forest2d/medallion.webp) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(40,22,8,.35))}
+
+/* ---------- 3. Wood plank: accent buttons by day, and the accessibility button ---------- */
+html:not([data-theme="dark"]) .btn-accent{
+  background-image:linear-gradient(rgba(38,20,7,.30),rgba(38,20,7,.30)),url(forest2d/plank.webp);background-size:auto,auto 100%;background-position:center}
+html:not([data-theme="dark"]) .btn-accent:hover{background-image:linear-gradient(rgba(38,20,7,.16),rgba(38,20,7,.16)),url(forest2d/plank.webp)}
+html .a11y-fab{background:linear-gradient(rgba(38,20,7,.22),rgba(38,20,7,.34)),url(forest2d/plank.webp) center/auto 100%}
+html .a11y-fab::before{top:-10px;height:13px;clip-path:none;background:url(forest/grass-edge.webp) repeat-x center bottom/auto 100%}
+
+/* ---------- 4. Forest floor growing along the top of the footer ---------- */
+.site-footer::before{content:"";position:absolute;left:0;right:0;top:-66px;height:62px;pointer-events:none;
+  background:url(forest2d/floor-edge.webp) repeat-x center bottom/auto 100%}
+.site-footer{margin-top:84px}
+@media (max-width:640px){.site-footer::before{top:-48px;height:44px}.site-footer{margin-top:64px}}
+
+/* ---------- 5. Community in pictures: photographs in the vine-wrapped oak frame ---------- */
+.cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
+.cp-item{margin:0;min-width:0;transition:transform .18s ease}
+.cp-item:hover,.cp-item:focus-within{transform:translateY(-4px)}
+/* the render is 990 x 790 mm: 6 cm of clear margin on the left and top for leaves, then the 6 cm moulding around an 80 x 60 cm opening */
+.cp-frame{position:relative;aspect-ratio:924/737}
+.cp-photo{position:absolute;left:11.6%;top:14.6%;width:81.8%;height:77.1%;object-fit:cover;display:block;background:var(--surface-2)}
+.cp-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:url(forest2d/frame-vine.webp) center/100% 100% no-repeat}
+.cp-item figcaption{display:grid;gap:2px;padding:6px 4px 0 11.6%}
+.cp-cap{font-weight:700;color:var(--brand-2)}
+html[data-theme="dark"] .cp-cap{color:var(--ink)}
+.cp-credit{font-size:.85rem;color:var(--ink-2);justify-self:start}
+.cp-more{font-weight:700;justify-self:start;padding:6px 0;min-height:24px}
+@media (max-width:900px){.cp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cp-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 6. Motion ---------- */
+html[data-motion="off"] .cp-item,html[data-anim="none"] .cp-item{transition:none;transform:none}
+@media (prefers-reduced-motion:reduce){.cp-item{transition:none}.cp-item:hover,.cp-item:focus-within{transform:none}}
+
+/* ---------- 7. Simple view and High contrast: no decorative images ---------- */
+html:is([data-simple="on"],[data-contrast="high"]) :is(.section-head h2,.band>.wrap>h2)::after,
+html:is([data-simple="on"],[data-contrast="high"]) .site-footer::before,
+html:is([data-simple="on"],[data-contrast="high"]) .cp-frame::after,
+html:is([data-simple="on"],[data-contrast="high"]) .a11y-fab::before{display:none!important}
+html:is([data-simple="on"],[data-contrast="high"]) :is(#cat-tiles .cat-tile .ico,.btn-accent){background-image:none!important;filter:none!important}
+html:is([data-simple="on"],[data-contrast="high"]) #cat-tiles .cat-tile .ico{width:auto;height:auto;margin:0;display:inline-block}
+html:is([data-simple="on"],[data-contrast="high"]) .a11y-fab{background:#5a3a1c!important}
+html:is([data-simple="on"],[data-contrast="high"]) .site-footer{margin-top:40px}
+html:is([data-simple="on"],[data-contrast="high"]) .cp-frame{aspect-ratio:4/3}
+html:is([data-simple="on"],[data-contrast="high"]) .cp-photo{position:static;width:100%;height:100%;border:2px solid var(--line);border-radius:6px}
+html:is([data-simple="on"],[data-contrast="high"]) .cp-item figcaption{padding-left:0}
+@media print{.site-footer::before,.cp-frame::after{display:none}}

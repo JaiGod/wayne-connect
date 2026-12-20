@@ -1,3 +1,3 @@
 { "name": "Wayne Connect — Community Resource Hub", "short_name": "Wayne Connect", "start_url": "index.html", "display": "standalone",
-  "background_color": "#fbf8f3", "theme_color": "#0b5470", "description": "Find community resources, programs, services and events in Wayne, NJ.",
+  "background_color": "#f6f0e1", "theme_color": "#1f3d2b", "description": "Find community resources, programs, services and events in Wayne, NJ.",
   "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }] }

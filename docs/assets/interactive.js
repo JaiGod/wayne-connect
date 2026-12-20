@@ -1,127 +1,100 @@
-/* Wayne Connect — interactive extras: animated twilight sky, sparkles, voice search,
-   read-aloud, sharing, helpful ratings, scroll reveal and live search hints.
+/* Wayne Connect — interactive extras: one ambient forest layer (drifting leaves by day,
+   stars and fireflies at night), voice search, read-aloud, sharing, helpful ratings,
+   scroll reveal and live search hints.
    Every animation turns off when the visitor has "reduce motion" set. */
 (() => {
   const { $, $$, store, announce } = WC;
-  const calm = document.documentElement.dataset.motion === "off";
+  const rootData = document.documentElement.dataset;
+  const calm = rootData.motion === "off" || rootData.simple === "on" || rootData.anim === "none";
 
-  /* ---------- Twilight sky with drifting haze and twinkling stars (home hero) ---------- */
-  function sky() {
-    const hero = $(".hero"); if (!hero) return;
-    hero.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><div class="haze h1"></div><div class="haze h2"></div><div class="haze h3"></div><canvas id="stars"></canvas></div>`);
-    const cv = $("#stars"), ctx = cv.getContext("2d");
-    let W, H, stars = [], shoot = null, raf, dpr = Math.min(2, devicePixelRatio || 1);
-    const size = () => {
-      W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const tints = ["#ffffff", "#ffffff", "#ffffff", "#ffe1c7", "#d9c6ff", "#bff3f5"];
-      stars = Array.from({ length: Math.round(W * H / 1700) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() < 0.08 ? 1.6 + Math.random() * 1.2 : Math.random() * 1.3 + 0.3, p: Math.random() * 6.28, s: 0.6 + Math.random() * 2.2, c: tints[Math.floor(Math.random() * tints.length)] }));
-    };
-    const skyEl = $(".sky");
-    const draw = (t) => {
-      if (!cv.isConnected) return; // page was swapped by a book turn
-      ctx.clearRect(0, 0, W, H);
-      const L = window.WCAudio?.level || 0; // music bass level: the sky pulses with the beat
-      skyEl.style.setProperty("--pulse", L.toFixed(3));
-      for (const s of stars) {
-        const a = Math.min(1, 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.p + t / 1000 * s.s)) + L * 0.6);
-        ctx.globalAlpha = a; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (1 + L * 1.2), 0, 6.28); ctx.fill();
-        if (s.r > 1.5) { const g = (a - 0.4) * 1.6; if (g > 0) { const len = 5 + s.r * 4 * g; ctx.globalAlpha = g * 0.8; ctx.fillRect(s.x - len, s.y - 0.5, len * 2, 1); ctx.fillRect(s.x - 0.5, s.y - len, 1, len * 2); } }
-      }
-      if (!shoot && Math.random() < 0.012) shoot = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.3, v: 9, life: 1 };
-      if (shoot) {
-        const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 36);
-        g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.globalAlpha = shoot.life; ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - 90, shoot.y - 36); ctx.stroke();
-        shoot.x += shoot.v; shoot.y += shoot.v * 0.4; shoot.life -= 0.02; if (shoot.life <= 0) shoot = null;
-      }
-      ctx.globalAlpha = 1;
-      if (!calm) raf = requestAnimationFrame(draw);
-    };
-    const ro = new ResizeObserver(() => { size(); if (calm) draw(0); }); ro.observe(cv);
-    size(); draw(0);
-    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden && !calm) raf = requestAnimationFrame(draw); });
-  }
-
-  /* ---------- Twinkling star field behind every page ---------- */
-  function starfield() {
-    const cv = document.createElement("canvas"); cv.id = "starfield"; cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
-    const ctx = cv.getContext("2d"); let W, H, pts = [], raf;
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    const size = () => {
+  /* ---------- One calm ambient layer behind every page ----------
+     A misty sky (CSS) sits at the very back; on top of it:
+     Day (light theme): a few leaves drifting down, low opacity.
+     Night (dark theme): a sparse, quiet star field and a few fireflies.
+     Follows the theme and the display settings live; pauses when the tab is hidden. */
+  function ambient() {
+    const root = document.documentElement;
+    const cv = document.createElement("canvas"); cv.id = "starfield"; cv.className = "ambient"; cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
+    // Misty sky behind the whole page (colors and drift live in forest.css)
+    if (!$("#wc-sky")) document.body.insertAdjacentHTML("afterbegin", '<div id="wc-sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
+    const ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1), R = Math.random;
+    const LEAF = ["#6b8f3a", "#2e7d4f", "#5f7f33", "#a47148", "#c79a3a"];
+    let W = 0, H = 0, mode = "", leaves = [], stars = [], flies = [], raf = 0, last = 0;
+    const still = () => root.dataset.motion === "off" || root.dataset.anim === "none";
+    const simple = () => root.dataset.simple === "on" || root.dataset.contrast === "high";
+    const low = () => root.dataset.quality === "low";
+    const newLeaf = (anywhere) => ({ x: R() * W, y: anywhere ? R() * H : -30, s: 9 + R() * 9, vy: 9 + R() * 13, vx: -5 + R() * 10, rot: R() * 6.28, vr: (R() - 0.5) * 0.5, sw: R() * 6.28, a: 0.24 + R() * 0.16, c: LEAF[Math.floor(R() * LEAF.length)] });
+    function setup() {
+      cancelAnimationFrame(raf); raf = 0;
       W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const tints = ["#b07cff", "#ff9a7a", "#5fd1d6", "#f6c445", "#7aa7ff"];
-      pts = Array.from({ length: Math.round(W * H / 6500) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.8, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.4, c: tints[Math.floor(Math.random() * tints.length)], star: Math.random() < 0.25 }));
-    };
-    const four = (x, y, r) => { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); };
-    const draw = (t) => {
-      const dark = document.documentElement.dataset.theme === "dark";
+      mode = simple() ? "off" : root.dataset.theme === "dark" ? "night" : "day";
+      leaves = []; stars = []; flies = [];
+      if (mode === "day" && !still()) leaves = Array.from({ length: Math.min(low() ? 6 : 14, Math.max(3, Math.round(W / (low() ? 220 : 105)))) }, () => newLeaf(true));
+      if (mode === "night") {
+        // about 40% of the old star density
+        stars = Array.from({ length: Math.round(W * H / (low() ? 32000 : 16250)) }, () => ({ x: R() * W, y: R() * H, r: 0.5 + R() * 1.1, p: R() * 6.28, s: 0.3 + R() * 0.9 }));
+        if (!still()) flies = Array.from({ length: low() ? 3 : W < 600 ? 4 : 7 }, () => ({ x: R() * W, y: H * (0.35 + R() * 0.65), p: R() * 6.28, q: R() * 6.28, v: 5 + R() * 9 }));
+      }
       ctx.clearRect(0, 0, W, H);
-      for (const q of pts) {
-        const tw = 0.5 + 0.5 * Math.sin(q.p + t / 1000 * q.s);
-        ctx.globalAlpha = (dark ? 0.35 : 0.28) + tw * (dark ? 0.6 : 0.55);
-        ctx.fillStyle = dark ? "#ffffff" : q.c;
-        if (q.star) four(q.x, q.y, q.r * (2.2 + tw * 2.2)); else { ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.7 + tw * 0.5), 0, 6.28); ctx.fill(); }
+      if (mode === "off" || (mode === "day" && still())) return;
+      if (still()) draw(0, 0); else if (!document.hidden) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+    function leafShape(l) {
+      const s = l.s;
+      ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.rot); ctx.globalAlpha = l.a; ctx.fillStyle = l.c;
+      ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * 0.62, s, 0); ctx.quadraticCurveTo(0, s * 0.62, -s, 0); ctx.fill();
+      ctx.globalAlpha = l.a * 0.9; ctx.strokeStyle = "#f6f0e1"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-s * 0.85, 0); ctx.lineTo(s * 0.8, 0); ctx.stroke();
+      ctx.restore();
+    }
+    function draw(t, dt) {
+      ctx.clearRect(0, 0, W, H);
+      if (mode === "day") {
+        for (let i = 0; i < leaves.length; i++) {
+          const l = leaves[i];
+          l.sw += dt * 0.9; l.y += l.vy * dt; l.x += (l.vx + Math.sin(l.sw) * 14) * dt; l.rot += l.vr * dt + Math.cos(l.sw) * 0.004;
+          if (l.y > H + 30 || l.x < -40 || l.x > W + 40) leaves[i] = newLeaf(false);
+          leafShape(l);
+        }
+      } else if (mode === "night") {
+        ctx.fillStyle = "#f6f0e1";
+        for (const q of stars) { ctx.globalAlpha = 0.22 + 0.38 * (0.5 + 0.5 * Math.sin(q.p + t / 1000 * q.s)); ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.28); ctx.fill(); }
+        for (const f of flies) {
+          f.p += dt * 0.5; f.q += dt * 1.3;
+          f.x += Math.cos(f.p) * f.v * dt; f.y += Math.sin(f.p * 1.7) * f.v * 0.6 * dt;
+          if (f.x < -10) f.x = W + 10; if (f.x > W + 10) f.x = -10; f.y = Math.max(H * 0.25, Math.min(H - 6, f.y));
+          const glow = Math.max(0, Math.sin(f.q)); if (glow < 0.05) continue;
+          ctx.globalAlpha = glow * 0.16; ctx.fillStyle = "#e3b23c"; ctx.beginPath(); ctx.arc(f.x, f.y, 6, 0, 6.28); ctx.fill();
+          ctx.globalAlpha = glow * 0.85; ctx.fillStyle = "#f3d98c"; ctx.beginPath(); ctx.arc(f.x, f.y, 1.6, 0, 6.28); ctx.fill();
+        }
+        ctx.fillStyle = "#f6f0e1";
       }
       ctx.globalAlpha = 1;
-      if (!calm) raf = requestAnimationFrame(draw);
-    };
-    addEventListener("resize", () => { size(); if (calm) draw(0); }); size(); draw(0);
-    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden && !calm) raf = requestAnimationFrame(draw); });
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      if (t - last < 32) return; // ~30 fps is plenty for slow drift
+      const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t; draw(t, dt);
+    }
+    let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(setup, 150); });
+    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); raf = 0; if (!document.hidden && mode !== "off" && !still()) { last = 0; raf = requestAnimationFrame(frame); } });
+    new MutationObserver(setup).observe(root, { attributes: true, attributeFilter: ["data-theme", "data-motion", "data-simple", "data-anim", "data-quality", "data-contrast"] });
+    setup();
+    window.WCAmbient = { get mode() { return mode; }, get count() { return leaves.length + flies.length; }, get stars() { return stars.length; }, get running() { return !!raf; } };
   }
 
-  /* ---------- Sparkle trail that follows the mouse ---------- */
-  function trail() {
-    if (calm || matchMedia("(pointer: coarse)").matches) return;
-    const colors = ["#ffd27a", "#ff9a7a", "#b07cff", "#5fd1d6", "#ffffff"]; let last = 0, k = 0;
-    addEventListener("pointermove", (e) => {
-      const now = performance.now(); if (now - last < 40) return; last = now;
-      const s = document.createElement("i"); s.className = "trail"; s.textContent = "✦";
-      s.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;color:${colors[k++ % colors.length]};font-size:${8 + Math.random() * 10}px`;
-      document.body.appendChild(s); setTimeout(() => s.remove(), 900);
-    }, { passive: true });
-  }
-
-  /* ---------- Twinkling stars beside section headings ---------- */
-  function headingStars() {
-    document.querySelectorAll("main h2").forEach((h, i) => {
-      if (h.querySelector(".twinkle")) return;
-      h.insertAdjacentHTML("beforeend", `<span class="twinkle" aria-hidden="true" style="animation-delay:${(i % 5) * 0.4}s">✦</span><span class="twinkle sm" aria-hidden="true" style="animation-delay:${(i % 5) * 0.4 + 0.7}s">✦</span>`);
-    });
-  }
-
-  /* ---------- Animated hero headline: words rise in, underline swoosh, sparkle burst ---------- */
+  /* ---------- Animated hero headline: words rise in, then a vine underline draws itself ---------- */
   function heroTitle() {
     const h = $(".hero h1"); if (!h || h.dataset.anim) return; h.dataset.anim = "1";
     h.setAttribute("aria-label", h.textContent.trim());
     let i = 0;
     const wrap = (text, extra = "") => text.split(/(\s+)/).map(t => /^\s+$/.test(t) || !t ? t : `<span class="w ${extra}" aria-hidden="true" style="--i:${i++}">${t}</span>`).join("");
     const parts = [...h.childNodes].map(n => n.nodeType === 3 ? wrap(n.textContent) : n.classList?.contains("shimmer") ? `<span class="hl">${wrap(n.textContent, "shimmer")}<svg class="swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 4, 140 4, 200 12 S 280 22, 296 8"/></svg></span>` : n.outerHTML);
-    h.innerHTML = parts.join("") + `<span class="burst" aria-hidden="true">${"✦".repeat(8).split("").map((c, k) => `<i style="--a:${k * 45}deg;--d:${k % 2 ? 34 : 52}px">${c}</i>`).join("")}</span>`;
+    h.innerHTML = parts.join("");
     h.style.setProperty("--n", i);
     // Replay the reveal when the headline is clicked, just for fun
     h.addEventListener("click", () => { h.classList.remove("go"); void h.offsetWidth; h.classList.add("go"); });
     requestAnimationFrame(() => h.classList.add("go"));
     document.querySelectorAll(".hero .pill, .hero .lead, .hero-search, .hero .quick").forEach((el, k) => { el.classList.add("rise"); el.style.setProperty("--d", (k === 0 ? 0 : 700 + k * 150) + "ms"); });
-  }
-
-  /* ---------- Sparkle burst on buttons ---------- */
-  function sparkles() {
-    if (calm) return;
-    const colors = ["#ffd27a", "#ff9a7a", "#b07cff", "#5fd1d6", "#ffffff"];
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest(".btn, .chip, .cat-tile, .mini-btn"); if (!b) return;
-      for (let i = 0; i < 12; i++) {
-        const s = document.createElement("i"); s.className = "spark";
-        const ang = Math.random() * 6.28, d = 30 + Math.random() * 40;
-        s.style.cssText = `left:${e.clientX - 4}px;top:${e.clientY - 4}px;background:${colors[i % colors.length]};--dx:${Math.cos(ang) * d}px;--dy:${Math.sin(ang) * d}px`;
-        document.body.appendChild(s); setTimeout(() => s.remove(), 750);
-      }
-    });
-    // Glow that follows the pointer on category tiles
-    document.addEventListener("pointermove", (e) => {
-      const t = e.target.closest(".cat-tile"); if (!t) return;
-      const r = t.getBoundingClientRect(); t.style.setProperty("--mx", e.clientX - r.left + "px"); t.style.setProperty("--my", e.clientY - r.top + "px");
-    });
   }
 
   /* ---------- Cards fade in as you scroll ---------- */
@@ -151,7 +124,7 @@
   function voice() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
     [["#home-q", ".hero-search"], ["#q", "#search-form"]].forEach(([inp, form]) => {
-      const input = $(inp), f = $(form); if (!input || !f) return;
+      const input = $(inp), f = $(form); if (!input || !f || input.nextElementSibling?.classList.contains("mic")) return;
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-ghost mic"; btn.setAttribute("aria-label", "Search by voice"); btn.textContent = "🎤";
       input.insertAdjacentElement("afterend", btn);
       btn.addEventListener("click", () => {
@@ -203,6 +176,6 @@
   }
 
   // Things that belong to a page's own content; re-run after a book-turn swaps the page in
-  (window.WCInit = window.WCInit || {}).common = () => { heroTitle(); sky(); headingStars(); typewriter(); voice(); };
-  document.addEventListener("DOMContentLoaded", () => { heroTitle(); starfield(); sky(); sparkles(); trail(); headingStars(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
+  (window.WCInit = window.WCInit || {}).common = () => { heroTitle(); typewriter(); voice(); };
+  document.addEventListener("DOMContentLoaded", () => { heroTitle(); ambient(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
 })();

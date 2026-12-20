@@ -1,0 +1,128 @@
+/* Wayne Connect — resource detail page and directory extras.
+   Uses the shared theme variables from style.css so it follows whatever theme is active. */
+.rd-wrap{max-width:860px}
+.rd-back{margin:0 0 14px}
+.rd h1{font-size:clamp(1.7rem,3.4vw,2.4rem);margin:.2em 0 .35em;overflow-wrap:anywhere}
+.rd h2{font-size:1.25rem;margin:0 0 .5em}
+.rd-cats{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.rd-cats a.pill{margin:0;text-decoration:none}
+.rd-cats a.pill:hover,.rd-cats a.pill:focus-visible{text-decoration:underline}
+.rd-lead{font-size:1.1rem;margin:0 0 1em}
+.rd-facts{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:10px 18px;margin:0}
+.rd-facts dt{font-weight:700}
+.rd-facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.rd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.rd-section{margin-top:20px}
+.rd-sources{margin:0;padding-left:1.2em}
+.rd-sources li{margin:.3em 0;overflow-wrap:anywhere}
+.rd-verified{margin:.8em 0 0;font-size:.9rem;color:var(--ink-2)}
+.rd-related{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.rd-related li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.rd-related a{font-weight:700;overflow-wrap:anywhere}
+.rd-related small{display:block;margin-top:2px;color:var(--ink-2);font-size:.88rem}
+@media (max-width:520px){
+  .rd-facts{grid-template-columns:1fr;gap:2px 0}
+  .rd-facts dd{margin-bottom:10px}
+  .rd-actions .btn{flex:1 1 auto;text-align:center;justify-content:center}
+}
+@media print{.rd-actions,.rd-back{display:none}}
+
+/* Purpose page: success-measures table */
+.metrics-table th,.metrics-table td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.metrics-table tr:last-child td{border-bottom:0}
+.metrics-table th[scope=row]{font-weight:700}
+.metrics-table td:last-child{white-space:nowrap}
+@media (max-width:640px){
+  .metrics-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .metrics-table,.metrics-table tbody,.metrics-table tr,.metrics-table th,.metrics-table td{display:block;width:auto}
+  .metrics-table tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  .metrics-table tr:last-child{border-bottom:0}
+  .metrics-table th,.metrics-table td{border:0;padding:2px 12px}
+  .metrics-table td:last-child{white-space:normal}
+  .metrics-table td[data-label]::before{content:attr(data-label) ": ";font-weight:700}
+}
+
+/* ---- "Get there": directions on the resource detail page ---- */
+.go-map{height:340px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);z-index:1;overflow:hidden}
+.go-map-note{margin:0;padding:16px;color:var(--ink-2)}
+.go-map:has(> .go-map-note){height:auto}
+.go-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:16px;align-items:start}
+.go-modes{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:0;min-width:0;display:grid;gap:8px}
+.go-modes legend{font-weight:700;padding:0 6px}
+.go-mode{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:2px solid var(--line);border-radius:10px;cursor:pointer;font-weight:700}
+.go-mode input{width:20px;height:20px;accent-color:var(--brand);flex:none;margin:0}
+.go-mode:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.go-mode:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.go-start{display:grid;gap:12px;min-width:0;justify-items:start}
+.go-start-h{font-weight:700;margin:0}
+.go-form{display:grid;gap:6px;width:100%}
+.go-form label{font-weight:700}
+.go-row{display:flex;gap:8px;flex-wrap:wrap}
+.go-row input{flex:1 1 220px;min-width:0}
+.go-status{margin:14px 0 0;min-height:1.6em;color:var(--ink-2)}
+.go-status.err{color:var(--danger);font-weight:700}
+.go-status.ok{color:var(--ok);font-weight:700}
+.go-result:focus{outline:none}
+.go-sum{font-size:1.2rem;margin:12px 0 2px}
+.go-from-line{margin:0 0 8px;color:var(--ink-2)}
+.go-steps{margin:0;padding-left:1.6em}
+.go-steps li{padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.go-steps li:last-child{border-bottom:0;font-weight:700}
+.go-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0 0}
+.go-hint,.go-privacy,.go-credit{font-size:.9rem;color:var(--ink-2);margin:.7em 0 0}
+.go-error,.go-transit{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:12px 16px;margin-top:10px;background:var(--surface-2)}
+.go-error p,.go-transit p{margin:.3em 0}
+.go-fallback{margin:14px 0 0;font-weight:700}
+.go-print-only{display:none}
+.go-credit a,.go-privacy a{overflow-wrap:anywhere}
+html[data-theme="dark"] .go-map .leaflet-tile-pane{filter:brightness(.8) contrast(1.05)}
+
+/* ---- "See the place": Google map on request, plus a credited photo when one exists ---- */
+.see-frame{position:relative;aspect-ratio:4/3;max-height:520px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden;display:grid;place-items:center}
+.see-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+.see-blocked{margin:0;padding:16px;text-align:center;color:var(--ink-2)}
+.see-placeholder{padding:18px;text-align:center;max-width:48ch;display:grid;gap:12px;justify-items:center}
+.see-placeholder p{margin:0}
+.see-note{font-size:.88rem;color:var(--ink-2)}
+.see-links{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0 0;padding:0;font-weight:700}
+.see-credit{font-size:.9rem;color:var(--ink-2);margin:.7em 0 0}
+.see-photo{margin:0 0 14px}
+.see-photo img{display:block;width:100%;height:auto;max-height:460px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.see-photo figcaption{font-size:.88rem;color:var(--ink-2);margin-top:6px;overflow-wrap:anywhere}
+
+/* ---- Email dialog (emailshare.js) ---- */
+.em-dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:auto}
+.em-dialog::backdrop{background:rgba(8,14,20,.6)}
+.em-dialog.em-fallback{position:fixed;inset:0;margin:auto;height:max-content;z-index:1000;display:block}
+.em-form{display:grid;gap:6px;padding:18px 20px 20px}
+.em-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.em-head h2{margin:0;font-size:1.3rem}
+.em-form label,.em-label{font-weight:700;margin:8px 0 0}
+.em-opt{font-weight:400;color:var(--ink-2)}
+.em-privacy{margin:0;color:var(--ink-2)}
+.em-hint{font-size:.88rem;color:var(--ink-2);margin:0}
+.em-err{color:var(--danger);font-weight:700;margin:0;overflow-wrap:anywhere}
+.em-err:empty{display:none}
+.em-form input[aria-invalid="true"]{border-color:var(--danger)}
+.em-preview{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:10px 12px;max-height:210px;overflow:auto}
+.em-preview:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.em-subject{margin:0 0 6px;overflow-wrap:anywhere}
+.em-preview pre{margin:0;font:inherit;font-size:.92rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.em-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+@media (max-width:640px){
+  .go-controls{grid-template-columns:1fr}
+  .go-modes{grid-template-columns:1fr 1fr}
+  .go-map{height:260px}
+  .go-row .btn,.go-start > .btn{width:100%}
+  .em-actions .btn{flex:1 1 100%}
+}
+@media print{
+  .go-map,.rd-see,.em-dialog,.go-privacy,.go-status,.leaflet-container{display:none!important}
+  .go-print-only{display:block;font-weight:700;margin:0 0 6px}
+  .go-steps li{border-bottom:1px solid #999;break-inside:avoid}
+  .go-credit{color:#000}
+  /* "Print directions": only the place, its address and phone, and the steps */
+  .print-dir .rd-section:not(.rd-go),.print-dir .rd-cats,.print-dir .rd-lead{display:none!important}
+  .print-dir .rd-go{border:0;padding:0}
+}

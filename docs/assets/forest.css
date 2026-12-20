@@ -1,0 +1,303 @@
+/* Wayne Connect — forest theme.
+   Loaded after style.css on every page and overrides its colors only; layout stays in style.css.
+   Light theme: cream paper, deep green ink, wood and moss accents.
+   Dark theme: night forest, cream ink, gold accents.
+   Every text/background pair below was measured for WCAG 2.2 AA (4.5:1 text, 3:1 controls). */
+
+/* ---------- 1. Tokens ---------- */
+:root{
+  /* reference palette (same in both themes) */
+  --forest-900:#172d20; --forest-800:#1f3d2b; --forest-700:#2f5d3a; --emerald:#2e7d4f; --moss:#6b8f3a;
+  --wood-700:#7a5230; --wood-500:#a47148; --earth:#4a3524; --gold:#e3b23c; --cream:#f6f0e1; --cream-2:#fbf7ec; --stone:#8b8f86;
+
+  /* tokens style.css already reads */
+  --bg:#f6f0e1; --surface:#fbf7ec; --surface-2:#ede5cf; --ink:#18241b; --ink-2:#44503f;
+  --brand:#2f5d3a; --brand-ink:#fbf7ec; --brand-2:#1f3d2b; --accent:#7a5230; --accent-soft:#efe2c8;
+  --ok:#27703f; --line:#d6cbb0; --focus:#2e7d4f; --danger:#a8201a;
+  --radius:12px; --shadow:0 1px 0 rgba(74,53,36,.08),0 8px 18px -10px rgba(74,53,36,.35);
+
+  /* forest-only tokens */
+  --band:rgba(232,236,211,.82); /* very light moss section band (#e8ecd3), a little sky shows through */
+  --edge:#a47148;            /* wood strip on top of cards */
+  --field:#fffdf6; --field-line:#857f6a;
+  --vine:#5f7f33;
+  --bar:#1f3d2b; --bar-2:#172d20; --bar-ink:#fbf7ec; --bar-ink-2:#d9dfc8; --bar-line:#3d6a48;
+  --btn-face:#2f5d3a; --btn-face-hi:#376b43; --btn-cap:#6b8f3a; --btn-edge:#3a2a1c; --btn-ink:#fbf7ec;
+  --plank:#7a5230; --plank-hi:#8a5e38; --plank-cap:#a47148; --plank-edge:#4a3524; --plank-ink:#fbf7ec;
+  --ghost-bg:#fbf7ec; --ghost-ink:#1f3d2b; --ghost-line:#2f5d3a; --ghost-hi:#e8ecd3;
+  --pill-bg:#efe2c8; --pill-ink:#5c3d22; --pill2-bg:#dfe8cc; --pill2-ink:#1f3d2b;
+  --dot:#c8641a; --rec:#a3412a; --hl:#27703f; /* highlighted headline words */
+  /* dawn haze sky: pale blue-green overhead, warming to cream and gold at the horizon */
+  --sky-1:#cfe3dc; --sky-2:#e1ecda; --sky-3:#f6f0e1; --sky-4:#f3e2b8; --mist:rgba(255,253,246,.8); --mist-2:rgba(243,226,184,.55);
+}
+html[data-theme="dark"]{
+  --bg:#0f1a14; --surface:#19291f; --surface-2:#22362a; --ink:#f6f0e1; --ink-2:#c3c9b4;
+  --brand:#b5cf7f; --brand-ink:#10200f; --brand-2:#d2e3a8; --accent:#e3b23c; --accent-soft:#33290f;
+  --ok:#7fd6a2; --line:#2f4636; --focus:#e3b23c; --danger:#ff9c8c;
+  --shadow:0 1px 0 rgba(0,0,0,.35),0 10px 22px -12px rgba(0,0,0,.7);
+
+  --band:rgba(19,33,25,.74); --edge:#7a5230; --field:#101c15; --field-line:#6a8a6f; --vine:#8fae5a;
+  --bar:#16241b; --bar-2:#0b130e; --bar-line:#2f4636;
+  --btn-face:#346a41; --btn-face-hi:#3a7347; --btn-cap:#8fae5a; --btn-edge:#0a120d;
+  --plank:#e3b23c; --plank-hi:#ecc35c; --plank-cap:#f3d98c; --plank-edge:#7a5a12; --plank-ink:#2a1c05;
+  --ghost-bg:#19291f; --ghost-ink:#f6f0e1; --ghost-line:#8fae5a; --ghost-hi:#22362a;
+  --pill-bg:#33290f; --pill-ink:#f0d38a; --pill2-bg:#22362a; --pill2-ink:#d2e3a8;
+  --dot:#f0a04b; --rec:#b84c33; --hl:#e3b23c;
+  /* night mist: deep blue-green haze settling into the forest floor */
+  --sky-1:#0b1a1d; --sky-2:#10251f; --sky-3:#0f1a14; --sky-4:#0d1711; --mist:rgba(126,168,156,.13); --mist-2:rgba(92,134,116,.1);
+}
+
+/* ---------- 2. Page, type, links ---------- */
+html{background:var(--bg)}
+body,html[data-theme="dark"] body{background:transparent;background-attachment:scroll}
+
+/* Sky backdrop: fixed behind every page. Sections with a solid background stay solid;
+   the sky shows in open sections and faintly through the moss bands. */
+#wc-sky{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,var(--sky-1) 0%,var(--sky-2) 38%,var(--sky-3) 72%,var(--sky-4) 100%)}
+#wc-sky i{position:absolute;display:block;border-radius:50%;will-change:transform;
+  background:radial-gradient(closest-side,var(--mist),transparent);animation:mistDrift 84s ease-in-out infinite alternate}
+#wc-sky i:nth-child(1){left:-22vw;top:4vh;width:92vw;height:26vh}
+#wc-sky i:nth-child(2){left:38vw;top:24vh;width:88vw;height:22vh;animation-duration:112s;animation-direction:alternate-reverse}
+#wc-sky i:nth-child(3){left:-30vw;top:50vh;width:110vw;height:24vh;animation-duration:96s;background:radial-gradient(closest-side,var(--mist-2),transparent)}
+#wc-sky i:nth-child(4){left:20vw;top:74vh;width:100vw;height:28vh;animation-duration:128s;animation-direction:alternate-reverse}
+@keyframes mistDrift{from{transform:translate3d(-7vw,0,0)}to{transform:translate3d(9vw,-1.5vh,0)}}
+html[data-motion="off"] #wc-sky i,html[data-anim="none"] #wc-sky i{animation:none}
+html[data-simple="on"] #wc-sky,html[data-contrast="high"] #wc-sky{display:none}
+/* zero-specificity so any component that sets its own heading color keeps it */
+:where(h1,h2,h3){color:var(--brand-2)}
+:where(html[data-theme="dark"]) :where(h1,h2,h3){color:var(--ink)}
+a{color:var(--brand)}
+a:hover{color:var(--brand-2)}
+::selection{background:#cfdcae;color:#18241b}
+.skip{background:var(--gold);color:#18241b}
+/* dark surfaces carry a gold focus ring; cream surfaces a green one */
+.utility,.site-header,.site-footer,.hero:not(.forest-hero),.music-panel,.voice-toast,.ai-panel header,.tree-band,.crisis{--focus:#e3b23c}
+.crisis a.big:focus-visible{outline-color:var(--ink);outline-offset:4px}
+
+/* ---------- 3. Utility bar and header ---------- */
+.utility,html[data-theme="dark"] .utility{background:var(--bar-2);color:var(--bar-ink-2)}
+.utility a{color:var(--bar-ink)}
+.utility a:hover{color:var(--gold)}
+.a11y-tools button,.a11y-tools select{background:transparent;color:var(--bar-ink);border-color:#7d927f}
+.a11y-tools button:hover,.a11y-tools select:hover{background:rgba(251,247,236,.12)}
+.a11y-tools button[aria-pressed="true"]{background:var(--cream-2);color:var(--forest-800);border-color:var(--cream-2)}
+.a11y-tools select option{color:#18241b;background:#fbf7ec}
+
+.site-header{background:var(--bar);border-bottom:3px solid var(--wood-700)}
+.logo{color:var(--bar-ink)}
+.logo:hover{color:var(--bar-ink)}
+.logo small{color:var(--bar-ink-2)}
+.logo svg rect{fill:var(--emerald)}
+.logo svg path:last-of-type{fill:var(--wood-700)}
+.nav a{color:var(--bar-ink);border-radius:8px;position:relative}
+.nav a:hover{background:rgba(251,247,236,.12);color:var(--bar-ink)}
+.nav a[aria-current="page"]{background:transparent;color:var(--bar-ink)}
+.nav a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:3px;border-radius:2px;background:var(--gold)}
+.menu-btn{background:transparent;color:var(--bar-ink);border:2px solid #7d927f}
+.menu-btn:hover{background:rgba(251,247,236,.12)}
+@media (max-width:960px){
+  .nav{background:var(--bar);border-bottom:3px solid var(--wood-700);box-shadow:0 14px 24px -14px rgba(0,0,0,.6)}
+  .nav a[aria-current="page"]::after{left:14px;right:auto;width:44px;bottom:6px}
+}
+
+/* ---------- 4. Buttons ----------
+   Primary: a block of turf. Moss cap, deep green face, earth underneath; it lifts on hover and
+   presses into its base on click. The grass strip is a Blender render laid over the top edge;
+   without the image the moss cap alone finishes the button. */
+.btn{border-radius:10px;transition:transform .12s ease,box-shadow .12s ease,background-color .12s ease}
+.btn-sm{border-radius:9px}
+.btn-primary{position:relative;background:var(--btn-face);color:var(--btn-ink);border-color:transparent;
+  box-shadow:inset 0 2px 0 var(--btn-cap),0 3px 0 var(--btn-edge),0 9px 14px -9px rgba(24,36,27,.6)}
+.btn-primary:hover{background:var(--btn-face-hi);color:var(--btn-ink);transform:translateY(-1px);
+  box-shadow:inset 0 2px 0 var(--btn-cap),0 4px 0 var(--btn-edge),0 12px 16px -9px rgba(24,36,27,.6)}
+.btn-primary:active{transform:translateY(2px);box-shadow:inset 0 2px 0 var(--btn-cap),0 1px 0 var(--btn-edge)}
+.btn-primary::before{content:"";position:absolute;left:5px;right:5px;top:-8px;height:12px;pointer-events:none;
+  background:url(forest/grass-edge.webp) repeat-x center bottom/auto 100%}
+.btn-primary.btn-sm::before{top:-6px;height:9px}
+
+/* Accent: a wood plank (sunlit gold at night) */
+.btn-accent,html[data-theme="dark"] .btn-accent{background:var(--plank);color:var(--plank-ink);
+  box-shadow:inset 0 2px 0 var(--plank-cap),0 3px 0 var(--plank-edge),0 9px 14px -9px rgba(24,36,27,.6)}
+.btn-accent:hover{background:var(--plank-hi);color:var(--plank-ink);transform:translateY(-1px);
+  box-shadow:inset 0 2px 0 var(--plank-cap),0 4px 0 var(--plank-edge),0 12px 16px -9px rgba(24,36,27,.6)}
+.btn-accent:active{transform:translateY(2px);box-shadow:inset 0 2px 0 var(--plank-cap),0 1px 0 var(--plank-edge)}
+
+/* Ghost: cream card stock with a green border */
+.btn-ghost{background:var(--ghost-bg);color:var(--ghost-ink);border-color:var(--ghost-line);box-shadow:0 2px 0 rgba(24,36,27,.22)}
+.btn-ghost:hover{background:var(--ghost-hi);color:var(--ghost-ink);transform:translateY(-1px);box-shadow:0 3px 0 rgba(24,36,27,.22)}
+.btn-ghost:active{transform:translateY(1px);box-shadow:none}
+.tree-band .btn-ghost{box-shadow:none}
+.tree-band .btn-ghost:hover{background:rgba(255,255,255,.16);color:#fff}
+.tree-band .btn-ghost[aria-pressed="true"]:hover{background:#f6c453;color:#2a1a00}
+.fav[aria-pressed="true"],.fav[aria-pressed="true"]:hover{background:var(--plank);color:var(--plank-ink);border-color:var(--plank)}
+.btn:disabled,.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+html[data-motion="off"] .btn:hover,html[data-motion="off"] .btn:active{transform:none}
+
+.mini-btn{background:transparent;border-color:var(--field-line);color:var(--ink-2)}
+.mini-btn:hover{color:var(--brand-2);border-color:var(--brand);background:var(--ghost-hi)}
+.mini-btn[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+
+/* ---------- 5. Fields ---------- */
+input[type=search],input[type=text],select,textarea{background:var(--field);border-color:var(--field-line);color:var(--ink);border-radius:10px}
+input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:1}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--focus)}
+.a11y-tools select:focus{box-shadow:0 0 0 3px var(--gold)}
+.toggle input,.opt-grid input{accent-color:var(--brand)}
+.opt-grid label{background:var(--field);border-color:var(--field-line)}
+.opt-grid label:has(input:checked){border-color:var(--brand);background:var(--pill2-bg);box-shadow:inset 0 0 0 1px var(--brand)}
+.progress{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.progress span{background:var(--brand)}
+
+/* ---------- 6. Hero (fallback for any hero without the 3D scene; .hero.forest-hero is styled in scene.css) ---------- */
+.hero:not(.forest-hero),html[data-theme="dark"] .hero:not(.forest-hero){
+  background:var(--forest-800) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 90' preserveAspectRatio='none'%3E%3Cpath fill='%23284d34' d='M0 90V62l14-30 12 26 10-40 13 38 9-22 14 30 11-46 15 44 8-18 12 24 13-42 14 40 9-26 12 30 12-50 15 48 9-20 13 26 11-38 13 36 10-24 12 28 13-44 14 42 8-16 12 20 10-34 12 30V90z'/%3E%3Cpath fill='%23223f2c' d='M0 90V74l18-22 14 18 16-30 15 28 12-14 17 20 14-32 16 30 13-16 15 20 16-34 15 32 12-14 16 18 15-28 16 26 13-18 15 20 14-26 16 24 11-12 12 14V90z'/%3E%3C/svg%3E") repeat-x left bottom/360px 90px;
+  color:var(--cream-2)}
+html[data-theme="dark"] .hero:not(.forest-hero){background-color:#12251a}
+.hero:not(.forest-hero) h1{color:var(--cream-2);text-shadow:0 2px 0 rgba(15,26,20,.35)}
+.hero:not(.forest-hero) p.lead{opacity:1;color:#e9eedb}
+.hero:not(.forest-hero) .hero-search{background:var(--surface);border-radius:14px;box-shadow:0 3px 0 var(--earth),0 18px 30px -16px rgba(10,18,13,.7)}
+.hero:not(.forest-hero) .hero-search input{background:transparent}
+.hero:not(.forest-hero) .hero-search input:focus{box-shadow:inset 0 0 0 3px var(--emerald);border-radius:10px}
+html[data-theme="dark"] .hero:not(.forest-hero) .hero-search input:focus{box-shadow:inset 0 0 0 3px var(--gold)}
+.hero:not(.forest-hero) .quick a{background:rgba(251,247,236,.1);border-color:rgba(251,247,236,.45);color:var(--cream-2)}
+.hero:not(.forest-hero) .quick a:hover{background:rgba(251,247,236,.2);color:var(--cream-2);border-color:var(--gold)}
+/* the highlighted words: sunlight gold, no moving gradient or glow */
+.shimmer{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--hl);-webkit-text-fill-color:currentColor;animation:none}
+.hero:not(.forest-hero){--hl:var(--gold)}
+.hero h1.go .w.shimmer{animation:wordIn .9s cubic-bezier(.2,.85,.25,1) forwards;animation-delay:calc(var(--i) * 140ms + 150ms)}
+.hero h1 .swoosh path{stroke:var(--moss);stroke-width:4;filter:none}
+.hero h1 .burst{display:none}
+.sky,.haze{display:none}
+
+/* ---------- 7. Sections, cards, pills ---------- */
+.band{background:var(--band);border-block:1px solid var(--line)}
+.card{background:var(--surface);backdrop-filter:none;border:1px solid var(--line);box-shadow:var(--shadow)}
+.card:not(.ct-info){border-top:3px solid var(--edge)}
+.res.live{border-style:dashed;border-top-style:solid}
+details.card summary{color:var(--brand-2)}
+html[data-theme="dark"] details.card summary{color:var(--ink)}
+
+/* one vine, used only under the heading that opens a section */
+.section-head h2::after,.band>.wrap>h2::after{content:"";display:block;width:180px;height:22px;margin-top:6px;background:var(--vine);
+  -webkit-mask:var(--vine-img) no-repeat left center/contain;mask:var(--vine-img) no-repeat left center/contain}
+:root{--vine-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 22'%3E%3Cpath d='M2 14C16 7 28 17 46 12S76 7 96 13s34 5 50 0 22-4 32-2' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M22 11.500C22 5 26 1.500 33 1c.500 6.500-3.500 10.500-11 10.500zM56 10.500c4 5.500 9.500 6.500 14.500 3.500-3.500-5-9-6-14.500-3.500zM86 10.800C85.500 4.500 89 .800 96 .500c.800 6.300-2.800 10-10 10.300zM118 15.500c4.500 5 10 5.500 14.500 2-4-4.500-9.500-5-14.500-2zM150 11.500c.500-6 4.500-9.500 11-9.500 0 6.500-4 10-11 9.500z'/%3E%3C/svg%3E")}
+.tree-band .section-head h2::after{display:none}
+
+.cat-tile{color:var(--ink)}
+.cat-tile:hover{border-color:var(--brand);color:var(--ink);box-shadow:0 2px 0 var(--edge),0 14px 22px -12px rgba(74,53,36,.45)}
+.cat-tile:not(.ct-info):hover{border-top-color:var(--moss)}
+.cat-tile::after{display:none}
+.cat-tile:hover .ico{animation:none}
+.cat-tile b{color:var(--brand-2)}
+html[data-theme="dark"] .cat-tile b{color:var(--ink)}
+.stat b{color:var(--brand)}
+
+.pill,html:not([data-theme="dark"]) .pill:not(.brand){background:var(--pill-bg);color:var(--pill-ink)}
+.pill.brand{background:var(--pill2-bg);color:var(--pill2-ink)}
+.notice{border-left-color:var(--wood-500);background:var(--accent-soft);color:var(--ink)}
+.notice.danger{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,var(--surface))}
+.res .src,.res .src a{color:var(--ink-2)}
+.res .src a:hover{color:var(--brand-2)}
+
+/* ---------- 8. Finder, map, tabs, chips ---------- */
+.chip{background:var(--field);border-color:var(--field-line);color:var(--ink)}
+.chip:hover{border-color:var(--brand);background:var(--ghost-hi)}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+#map{border:2px solid var(--wood-500);box-shadow:0 3px 0 var(--earth),var(--shadow);background:var(--surface-2)}
+.status.live-on::before{background:var(--ok)}
+.tabs{border-bottom-color:var(--line)}
+.tabs button{color:var(--ink-2)}
+.tabs button:hover{color:var(--brand-2)}
+.tabs button[aria-selected="true"]{color:var(--brand-2);border-color:var(--gold)}
+html[data-theme="dark"] .tabs button[aria-selected="true"]{color:var(--ink)}
+
+/* ---------- 9. Calendar and events ---------- */
+.cal button{background:var(--field);border-color:var(--line);color:var(--ink);border-radius:8px}
+.cal button:hover{border-color:var(--brand);background:var(--ghost-hi)}
+.cal button.other{opacity:1;color:var(--ink-2);background:transparent;border-style:dashed}
+.cal button.today{border:2px solid var(--wood-700)}
+html[data-theme="dark"] .cal button.other{opacity:1;color:var(--ink-2);background:transparent;border-style:dashed}
+.cal button.today{border-color:var(--gold)}
+.cal button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.cal .dots i{background:var(--dot)}
+.cal button[aria-pressed="true"] .dots i{background:currentColor}
+.date-badge{background:var(--forest-700);color:var(--cream-2);border-radius:10px;box-shadow:0 3px 0 var(--earth)}
+
+/* ---------- 10. Help page ----------
+   Urgent lines stay loud on purpose: 911 is red, 988 burnt orange, 211 green. White text in both themes. */
+.crisis a.big,html[data-theme="dark"] .crisis a.big{background:#a8201a;color:#fff;border-radius:12px;box-shadow:0 4px 0 #6b120e,0 14px 20px -12px rgba(40,10,8,.6);transition:transform .12s ease}
+.crisis a.big.b3,html[data-theme="dark"] .crisis a.big.b3{background:#9a4a12;color:#fff;box-shadow:0 4px 0 #5c2b08,0 14px 20px -12px rgba(40,20,8,.6)}
+.crisis a.big.b2,html[data-theme="dark"] .crisis a.big.b2{background:#2f5d3a;color:#fff;box-shadow:0 4px 0 #17301f,0 14px 20px -12px rgba(10,30,15,.6)}
+.crisis a.big:hover{transform:translateY(-2px);color:#fff}
+.crisis a.big:active{transform:translateY(2px)}
+html[data-theme="dark"] .crisis a.big{outline:1px solid rgba(255,255,255,.28);outline-offset:-1px}
+html[data-motion="off"] .crisis a.big:hover{transform:none}
+
+/* ---------- 11. Purpose and sources ---------- */
+.timeline li::before{background:var(--forest-700);color:var(--cream-2);box-shadow:0 2px 0 var(--earth)}
+th{background:var(--surface-2);color:var(--ink)}
+.meter{background:var(--surface-2)}
+.meter span{background:var(--ok)}
+ol.sources li:target{background:var(--accent-soft);outline-color:var(--wood-500)}
+
+/* ---------- 12. Footer ---------- */
+.site-footer,html[data-theme="dark"] .site-footer{background:var(--bar);background-image:none;color:var(--bar-ink-2);border-top:4px solid var(--wood-700)}
+html[data-theme="dark"] .site-footer{background:var(--bar-2)}
+.site-footer b{color:var(--bar-ink)}
+.site-footer a{color:var(--bar-ink)}
+.site-footer a:hover{color:var(--gold)}
+.site-footer small{opacity:1;color:var(--bar-ink-2);border-top:1px solid var(--bar-line);padding-top:16px}
+
+/* ---------- 13. AI guide ---------- */
+.ai-fab{box-shadow:inset 0 2px 0 var(--plank-cap),0 3px 0 var(--plank-edge),0 14px 22px -10px rgba(10,18,13,.7)}
+.ai-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 50px -18px rgba(10,18,13,.65)}
+.ai-panel header{background:var(--forest-800);color:var(--cream-2);border-bottom:3px solid var(--wood-700)}
+.ai-panel header small{opacity:1;color:var(--bar-ink-2)}
+.ai-panel header button{border-radius:8px}
+.ai-panel header button:hover{background:rgba(251,247,236,.14)}
+.msg.user{background:var(--forest-700);color:var(--cream-2)}
+.msg.bot{background:var(--surface-2);color:var(--ink)}
+.msg .mini a{background:var(--surface);border-color:var(--line);color:var(--brand-2)}
+html[data-theme="dark"] .msg .mini a{color:var(--brand)}
+.ai-suggest button{background:var(--field);border-color:var(--field-line);color:var(--ink)}
+.ai-suggest button:hover{border-color:var(--brand);background:var(--ghost-hi)}
+.ai-form{border-top-color:var(--line);background:var(--surface)}
+.typing i{background:var(--ink-2)}
+
+/* ---------- 14. Music player and voice ---------- */
+.music-fab{border-radius:50%;background:var(--forest-700);color:var(--cream-2);border:2px solid var(--cream-2);box-shadow:0 3px 0 var(--btn-edge),0 14px 22px -10px rgba(10,18,13,.7)}
+.music-fab:hover{background:var(--btn-face-hi)}
+.music-fab.playing{animation:none;border-color:var(--gold);color:var(--gold)}
+.music-panel{background:var(--forest-800);color:var(--cream-2);border:1px solid #3d6a48;border-top:4px solid var(--wood-700);border-radius:14px;box-shadow:0 24px 50px -18px rgba(10,18,13,.7)}
+html[data-theme="dark"] .music-panel{background:#16241b}
+.m-head small,.m-time,.m-list small,.m-credit{opacity:1;color:#d9dfc8}
+.m-head button{color:var(--cream-2);border-radius:8px}
+.m-head button:hover{background:rgba(251,247,236,.14)}
+#m-viz{background:#12251a;border:1px solid #3d6a48;border-radius:8px;filter:grayscale(1) sepia(1) hue-rotate(38deg) saturate(1.7)}
+.music-panel input[type=range],.m-row.toggle input{accent-color:var(--gold)}
+.m-ctrl button{background:rgba(251,247,236,.08);border-color:#7d927f;color:var(--cream-2)}
+.m-ctrl button:hover{background:rgba(251,247,236,.18)}
+.m-ctrl button[aria-pressed="true"]{background:var(--gold);color:#2a1c05;border-color:var(--gold)}
+.m-ctrl .m-big{background:var(--cream-2);color:var(--forest-800);border-color:var(--cream-2)}
+.m-ctrl .m-big:hover{background:#fff}
+.m-list button{background:rgba(251,247,236,.07);color:var(--cream-2)}
+.m-list button:hover{background:rgba(251,247,236,.16)}
+.m-list button[aria-current="true"]{background:rgba(227,178,60,.2);box-shadow:inset 3px 0 0 var(--gold)}
+.m-credit a{color:var(--gold)}
+.voice-toast{background:var(--forest-800);color:var(--cream-2);border:1px solid #3d6a48;border-left:5px solid var(--gold);border-radius:10px;box-shadow:0 18px 34px -14px rgba(10,18,13,.7)}
+.voice-toast .v-x{color:var(--cream-2)}
+.v-type input{background:#fffdf6;color:#18241b;border-color:#857f6a}
+.mic.listening,.ai-mic[aria-pressed="true"],#btn-voice[aria-pressed="true"]{background:var(--rec);border-color:var(--rec);color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(163,65,42,.28)}}
+
+/* ---------- 15. Ambient canvas (drifting leaves by day; stars and fireflies at night) ---------- */
+#starfield{z-index:-1}
+html[data-simple="on"] #starfield,html[data-contrast="high"] #starfield{display:none}
+.twinkle,.trail,.spark{display:none}
+
+@media print{.btn-primary::before{display:none}.card:not(.ct-info){border-top-width:1px}}
+
+/* ---------- 16. Touch targets: every chip and small tool is at least 44px tall ---------- */
+.chip,.mini-btn,.ai-suggest button{min-height:44px}
+.ai-suggest button{padding:8px 12px}

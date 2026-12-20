@@ -1,6 +1,7 @@
 title: Purpose
 description: Why Wayne Connect exists, who it is for, and how its information is kept accurate.
 ---
+<link rel="stylesheet" href="assets/directory.css?v=1.20.0">
 <section class="block"><div class="wrap" style="max-width:780px">
   <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Purpose</h1>
   <p style="font-size:1.15rem">Wayne has food pantries, senior clubs, health clinics, two library branches and dozens of township offices. The trouble is finding them. Their details are spread across township pages, county documents and nonprofit websites, and most people don't know where to start.</p>
@@ -26,6 +27,49 @@ description: Why Wayne Connect exists, who it is for, and how its information is
   <p style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="https://www.figma.com/design/ItQI3EjVIf2cTt8N4Vv7PK">Open the full design in Figma</a></p>
 </div>
 <div class="wrap" style="max-width:780px">
+  <h2 style="margin-top:36px">How it was planned and built</h2>
+  <ul>
+    <li><b>Research first.</b> Listings were collected in December 2026 from township, county and state pages, the NJ 211 directory and the organizations' own websites. Each one is numbered on the <a href="sources.html">Sources</a> page.</li>
+    <li><b>Design in Figma.</b> The screens were laid out in the Figma file embedded above [43] before the pages were coded.</li>
+    <li><b>One shared template.</b> A short build script puts every page into the same template, so the header, menu, display options and footer are identical on all pages.</li>
+    <li><b>One data file.</b> Every listing, category, event and source lives in a single file. The search, the map, the detail pages and the AI guide all read from it, so a correction made once shows up everywhere.</li>
+    <li><b>Checked at three screen sizes.</b> Pages are opened in an automated browser at 1280, 820 and 390 pixels wide to look for sideways scrolling and script errors.</li>
+    <li><b>Accessibility checks.</b> The same script looks for low color contrast, controls without labels and images without alt text. The target is WCAG 2.2 level AA [36].</li>
+    <li><b>Version history.</b> Every change is saved in Git, and the public site is published from that repository.</li>
+  </ul>
+
+  <h2 style="margin-top:36px">How success is measured</h2>
+  <p>These are the measures chosen for the site. No results are reported yet; numbers will be added only after the tests have been run.</p>
+</div>
+<div class="wrap" style="max-width:1000px">
+  <div class="table-wrap"><table class="metrics-table">
+    <caption class="sr-only">Website success measures, how each one is measured, and its current status</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">How it is or will be measured</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Resource discovery success rate</th><td data-label="How">Volunteers are each asked to find a set of named resources. The rate is the share of attempts that end on the correct listing.</td><td data-label="Status">Planned</td></tr>
+      <tr><th scope="row">Average time to find a resource</th><td data-label="How">The same volunteers are timed from the home page to the correct listing, and the times are averaged.</td><td data-label="Status">Planned</td></tr>
+      <tr><th scope="row">Search completion rate</th><td data-label="How">The site counts each submitted search and each search that returns nothing. The rate is the share of searches that return at least one result.</td><td data-label="Status">Tracked on this device</td></tr>
+      <tr><th scope="row">Navigation task completion rate</th><td data-label="How">Volunteers are given tasks that use the menu, such as finding the next Planning Board meeting. The rate is the share of tasks finished without help.</td><td data-label="Status">Planned</td></tr>
+      <tr><th scope="row">Accessibility audit results</th><td data-label="How">Each page will be run through an automated WCAG checker, then checked by hand with a keyboard only and with a screen reader.</td><td data-label="Status">Planned</td></tr>
+      <tr><th scope="row">Page load performance</th><td data-label="How">Each page will be measured against Google's Core Web Vitals [37] on a phone and on a computer.</td><td data-label="Status">Planned</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="wrap" style="max-width:780px">
+  <p style="margin-top:14px"><b>What "Tracked on this device" means.</b> The site keeps a simple tally in your browser's own storage: pages opened, searches, searches with no results, taps on Call, Directions and Website, items saved to My List, and questions sent to the AI guide. The tally never leaves your device, so it cannot show how other visitors use the site.</p>
+  <p id="device-tally" aria-live="polite"></p>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(function () {
+    var el = document.getElementById("device-tally"); if (!el || typeof WC === "undefined") return;
+    var m = WC.store.get("metrics", null); if (!m) return;
+    var zero = 0, pages = 0, k;
+    for (k in (m.zero || {})) zero += m.zero[k];
+    for (k in (m.pageviews || {})) pages += m.pageviews[k];
+    var n = m.searches || 0;
+    el.textContent = "On this device so far: " + pages + " page" + (pages === 1 ? "" : "s") + " opened and " + n + " search" + (n === 1 ? "" : "es") + (n ? ", " + Math.min(zero, n) + " with no results" : "") + ".";
+  }, 0); });
+  </script>
+
   <h2 style="margin-top:36px">Keeping it accurate</h2>
   <p>Hours and programs change. Each listing shows when it was last checked, so please confirm details with the provider before you go. The full list of references is on the <a href="sources.html">Sources</a> page.</p>
 </div></section>

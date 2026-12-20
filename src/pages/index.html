@@ -1,41 +1,53 @@
 title: Home
 description: Find food, health care, senior programs, recreation, township services and events in Wayne, NJ, with live search, a map and an AI guide.
-scripts: <script src="assets/pages.js?v=1.19.2"></script><script src="assets/tree.js?v=1.19.2"></script>
+scripts: <link rel="stylesheet" href="assets/scene.css?v=1.20.0"><script src="assets/pages.js?v=1.20.0"></script><script src="assets/tree.js?v=1.20.0"></script><script src="assets/photos.js?v=1.20.0"></script><script src="assets/gallery.js?v=1.20.0"></script>
 ---
-<section class="hero">
-    <div class="wrap">
-    <p class="pill" style="background:rgba(255,255,255,.16);color:#fff">Wayne, New Jersey · Passaic County</p>
-    <h1>Every community resource <span class="shimmer">in one place.</span></h1>
-    <p class="lead">Search local organizations, programs, services and events, or just tell our AI guide what you need. Every verified listing shows hours, directions and the source it came from.</p>
-    <form class="hero-search" action="resources.html" method="get" role="search">
-      <label for="home-q" class="sr-only">Search resources</label>
-      <input id="home-q" name="q" type="search" placeholder="Try “food pantry”, “swim lessons” or “heating bill”" autocomplete="off">
-      <button class="btn btn-accent" type="submit">Search</button>
-    </form>
-    <div class="quick" aria-label="Popular searches">
+<section class="hero forest-hero" id="community-tree" aria-labelledby="hero-h">
+  <div class="wrap fh-grid">
+    <div class="fh-copy">
+      <p class="pill fh-pill">Wayne, New Jersey · Passaic County</p>
+      <h1 id="hero-h">Every community resource <span class="shimmer">in one place.</span></h1>
+      <p class="fh-motto">Rooted in community. Connected through growth.</p>
+      <p class="lead">Search local organizations, programs, services and events, or tell the AI guide what you need. Every verified listing shows who it's for, hours, directions and its source.</p>
+      <form class="hero-search" action="resources.html" method="get" role="search">
+        <label for="home-q" class="sr-only">Search resources</label>
+        <input id="home-q" name="q" type="search" placeholder="Try “food pantry”, “swim lessons” or “heating bill”" autocomplete="off">
+        <button class="btn btn-accent" type="submit">Search</button>
+      </form>
+      <div class="quick" aria-label="Popular searches">
       <a href="resources.html?cat=food">🥫 Food help</a><a href="resources.html?cat=seniors">🧓 Seniors</a><a href="resources.html?cat=mental">💬 Mental health</a><a href="resources.html?cat=recreation">🏊 Things to do</a><a href="events.html">📅 This week</a>
     </div>
+      <nav class="fh-actions" aria-label="Main sections">
+        <a class="btn btn-primary" href="resources.html">🔎 Find Resources</a><a class="btn btn-primary" href="events.html">📅 Events</a><a class="btn btn-primary" href="resources.html?cat=volunteer">🤝 Volunteer</a><a class="btn btn-primary" href="help.html">🆘 Get Help Now</a>
+      </nav>
+    </div>
+    <div class="fh-stage">
+      <div class="scene3d" role="group" aria-label="The Wayne Community Tree. Each lantern is a kind of help; each stone opens a section of the site.">
+        <canvas class="scene3d-canvas" aria-hidden="true"></canvas>
+        <div class="scene3d-labels"></div>
+        <div class="scene3d-fallback ct-stage"></div>
+        <p class="scene3d-status" role="status"></p>
+      </div>
+      <div class="fh-bar">
+        <p class="fh-hint">Each lantern on the oak is one kind of help. Choose a lantern to see what it holds, or a stone to open that part of the site.</p>
+        <button class="btn btn-ghost" id="ct-light" type="button" aria-pressed="false">🏮 Light the lanterns</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap fh-under">
+    <aside class="card ct-info" aria-live="polite"><div class="ct-badge" aria-hidden="true">🌳</div><h3>Pick a lantern</h3><p>The tree and everything on it were modeled in Blender at real-world scale. Its lanterns are the site's categories, and the vines run from the trunk to the four main sections.</p></aside>
+    <form class="ct-form card" id="ct-form">
+      <label for="ct-note"><b>Hang a leaf:</b> what do you love about Wayne?</label>
+      <div class="ct-row"><input id="ct-note" maxlength="80" placeholder="The trails at High Mountain…" autocomplete="off"><button class="btn btn-primary" type="submit">🍃 Hang it</button></div>
+      <small id="ct-count"></small><ul id="ct-notes" class="ct-list"></ul>
+      <small class="muted">Leaves stay on this device only and are never sent anywhere.</small>
+    </form>
   </div>
 </section>
 
 <section class="block"><div class="wrap">
-  <div class="section-head"><div><h2>Browse by need</h2><p>Ten categories named in plain language, built around everyday needs.</p></div><a class="btn btn-ghost" href="resources.html">See all resources →</a></div>
+  <div class="section-head"><div><h2>Browse by need</h2><p>Categories named in plain language, built around everyday needs.</p></div><a class="btn btn-ghost" href="resources.html">See all resources →</a></div>
   <div class="grid g-5" id="cat-tiles"></div>
-</div></section>
-
-<section class="block tree-band" id="community-tree" aria-labelledby="ct-h"><div class="wrap">
-  <div class="section-head"><div><h2 id="ct-h">The Wayne Community Tree</h2><p>A real-scale oak modeled in Blender. Each paper lantern on its branches stands for one kind of help in Wayne. Choose a lantern to see what it holds.</p></div>
-    <button class="btn btn-ghost" id="ct-light" type="button" aria-pressed="false">🏮 Light the lanterns</button></div>
-  <div class="ct-layout">
-    <div class="ct-stage"></div>
-    <aside class="card ct-info" aria-live="polite"><div class="ct-badge" aria-hidden="true">🌳</div><h3>Pick a lantern</h3><p>Every lantern is a category of local help. Point at one to see its name, then choose it to see the places it holds.</p></aside>
-  </div>
-  <form class="ct-form" id="ct-form">
-    <label for="ct-note"><b>Hang a leaf:</b> what do you love about Wayne?</label>
-    <div class="ct-row"><input id="ct-note" maxlength="80" placeholder="The trails at High Mountain…" autocomplete="off"><button class="btn btn-primary" type="submit">🍃 Hang it</button></div>
-    <small id="ct-count"></small><ul id="ct-notes" class="ct-list"></ul>
-    <small class="muted">Leaves stay on this device only and are never sent anywhere.</small>
-  </form>
 </div></section>
 
 <section class="block band"><div class="wrap">
@@ -54,6 +66,11 @@ scripts: <script src="assets/pages.js?v=1.19.2"></script><script src="assets/tre
       <div class="msg bot" style="margin-top:10px">Passaic County's Weatherization &amp; Home Energy Assistance program helps low-income families with heating costs. Call <b>973-569-4032</b>. If you don't qualify, ask about NJ SHARES. Wayne Social Services (ext. 3281) can also help.</div>
     </div>
   </div>
+</div></section>
+
+<section class="block" id="community-photos" aria-labelledby="cp-h" hidden><div class="wrap">
+  <div class="section-head"><div><h2 id="cp-h">Community in pictures</h2><p>What neighbors helping neighbors looks like. These are free stock photographs, not pictures of Wayne residents; credits are on the Sources page.</p></div></div>
+  <div class="cp-grid" id="cp-grid"></div>
 </div></section>
 
 <section class="block"><div class="wrap">

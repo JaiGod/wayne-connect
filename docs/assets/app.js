@@ -26,6 +26,7 @@ const WC = (() => {
     root.style.setProperty("--scale", store.get("scale", 1));
     const t = $("#btn-theme");
     if (t) { t.setAttribute("aria-pressed", theme === "dark"); t.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark"; }
+    document.dispatchEvent(new CustomEvent("wc:applied")); // keeps the Accessibility Settings panel (a11y.js) in step
   }
 
   /* Every link opens in a new tab (music and work in progress stay put in this one).
@@ -44,7 +45,7 @@ const WC = (() => {
     applyPrefs();
     const mb = $("#btn-motion");
     if (mb) { const sync = () => { const on = document.documentElement.dataset.motion !== "off"; mb.setAttribute("aria-pressed", on); mb.textContent = on ? "✨ Motion" : "⏸ Motion off"; }; sync();
-      mb.addEventListener("click", () => { const on = document.documentElement.dataset.motion !== "off"; store.set("motion", on ? "off" : "on"); location.reload(); }); }
+      mb.addEventListener("click", () => { const on = document.documentElement.dataset.motion !== "off"; if (window.WCPrefs) { WCPrefs.set("motion", on ? "off" : "on"); return; } store.set("motion", on ? "off" : "on"); location.reload(); }); }
     $("#btn-theme")?.addEventListener("click", () => { store.set("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark"); applyPrefs(); });
     $("#btn-text-up")?.addEventListener("click", () => { store.set("scale", Math.min(1.5, +(store.get("scale", 1) + 0.1).toFixed(2))); applyPrefs(); });
     $("#btn-text-down")?.addEventListener("click", () => { store.set("scale", Math.max(0.9, +(store.get("scale", 1) - 0.1).toFixed(2))); applyPrefs(); });
@@ -95,8 +96,9 @@ const WC = (() => {
     const mappable = /\d/.test(r.address) && /NJ/.test(r.address) && !/PO Box/i.test(r.address);
     return `<article class="card res" id="r-${esc(r.id)}">
       <div>${cats}</div>
-      <h3>${esc(r.name)}</h3>
+      <h3><a href="resource.html?id=${encodeURIComponent(r.id)}" style="color:inherit">${esc(r.name)}<span class="sr-only">: full details</span></a></h3>
       <p style="margin:0">${esc(r.desc)}</p>
+      ${r.elig ? `<p class="elig" style="margin:0;font-size:.95rem"><b>Who it's for:</b> ${esc(r.elig)}</p>` : ""}
       <div class="meta">
         <div><span aria-hidden="true">📍</span><span>${esc(r.address)}</span></div>
         ${r.hours ? `<div><span aria-hidden="true">🕒</span><span>${esc(r.hours)}</span></div>` : ""}
@@ -137,7 +139,8 @@ const WC = (() => {
   }
 
   /* ---- Simple relevance search over the verified guide (also used by the AI fallback) ---- */
-  const SYN = { food: "pantry groceries hungry meal", hungry: "food pantry", rent: "housing", bill: "utilities energy heating", heat: "energy heating", sad: "mental crisis", depressed: "mental crisis", anxiety: "mental", drugs: "addiction", alcohol: "addiction", senior: "seniors 55+ 50+", elderly: "seniors", kids: "youth families", teen: "youth teens", swim: "pool", rides: "transportation senior bus", ride: "transportation senior bus", mom: "seniors", dad: "seniors", grandma: "seniors", grandpa: "seniors", appointment: "transportation health", therapy: "mental counseling", counselor: "mental counseling", lonely: "seniors social mental", money: "utilities energy food", job: "library internet", homework: "library study", study: "library study", bus: "transit transportation", doctor: "health clinic", shot: "flu vaccine", wifi: "internet", job: "library", trash: "recycling" };
+  const SYN = { food: "pantry groceries hungry meal", hungry: "food pantry", rent: "housing", bill: "utilities energy heating", heat: "energy heating", sad: "mental crisis", depressed: "mental crisis", anxiety: "mental", drugs: "addiction", alcohol: "addiction", senior: "seniors 55+ 50+", elderly: "seniors", kids: "youth families", teen: "youth teens", swim: "pool", rides: "transportation senior bus", ride: "transportation senior bus", mom: "seniors", dad: "seniors", grandma: "seniors", grandpa: "seniors", appointment: "transportation health", therapy: "mental counseling", counselor: "mental counseling", lonely: "seniors social mental", money: "utilities energy food", job: "library internet", homework: "library study", study: "library study", bus: "transit transportation", doctor: "health clinic", shot: "flu vaccine", wifi: "internet", job: "library", trash: "recycling",
+    volunteering: "volunteer", volunteers: "volunteer", service: "volunteer", give: "volunteer", giving: "volunteer", emt: "ambulance first aid", ambulance: "first aid", firefighter: "fire volunteer", firefighters: "fire volunteer", tutor: "tutoring reading", tutoring: "tutor reading" };
   function searchGuide(q, cat) {
     const STOP = new Set("help need needs my the for where can what who how do does want some this week me is are get find with and to of in on at near any there our you your am have has free please looking".split(" "));
     const words = q.toLowerCase().split(/[^a-z0-9+]+/).filter(w => w.length > 1 && !STOP.has(w));

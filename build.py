@@ -5,11 +5,11 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.19.2"
+VERSION = "1.20.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
-LOGO = """<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0b5470"/>
+LOGO = """<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#1f3d2b"/>
 <path d="M24 9c-6.6 0-12 5.2-12 11.7 0 8.4 12 18.3 12 18.3s12-9.9 12-18.3C36 14.2 30.6 9 24 9z" fill="#fbf8f3"/>
 <path d="M17.5 22.5 24 17l6.5 5.5V29h-4.2v-4.3h-4.6V29h-4.2z" fill="#c2410c"/></svg>"""
 
@@ -31,7 +31,7 @@ def page(slug, title, desc, body, scripts=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Wayne Connect — Community Resource Hub</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#0b5470">
+<meta name="theme-color" content="#1f3d2b">
 <meta property="og:title" content="{title} | Wayne Connect">
 <meta property="og:description" content="{desc}">
 <link rel="manifest" href="manifest.webmanifest">
@@ -39,7 +39,10 @@ def page(slug, title, desc, body, scripts=""):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="assets/style.css?v={VERSION}">
-<script>/* apply saved theme before paint to avoid a flash */try{{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);var mo=JSON.parse(localStorage.getItem('wc:motion'));r.dataset.motion=mo||'on';}}catch(e){{}}</script>
+<link rel="stylesheet" href="assets/forest.css?v={VERSION}">
+<link rel="stylesheet" href="assets/forest2d.css?v={VERSION}">
+<link rel="stylesheet" href="assets/a11y.css?v={VERSION}">
+<script>/* apply saved display and accessibility settings before paint to avoid a flash */try{{var r=document.documentElement,g=function(k){{try{{return JSON.parse(localStorage.getItem('wc:'+k))}}catch(e){{return null}}}},on=function(k,a,v){{if(g(k)===v)r.setAttribute(a,v)}};var t=g('theme');if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';var s=g('scale');if(s)r.style.setProperty('--scale',s);var mo=g('motion'),an=g('anim');if(mo==='off'||an==='none'){{mo='off';an='none'}}else{{mo='on';if(an!=='reduced')an='full'}}r.dataset.motion=mo;r.dataset.anim=an;r.style.setProperty('--anim',an==='none'?'0':an==='reduced'?'.4':'1');on('contrast','data-contrast','high');on('three','data-3d','off');on('simple','data-simple','on');on('lineSpacing','data-line-spacing','on');on('letterSpacing','data-letter-spacing','on');on('readingFont','data-reading-font','on');var q=g('quality');r.dataset.quality=/^(high|medium|low)$/.test(q)?q:'auto';if(g('readingFont')==='on'){{var l=document.createElement('link');l.id='wc-lexend';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap';document.head.appendChild(l)}}}}catch(e){{document.documentElement.dataset.motion=document.documentElement.dataset.motion||'on'}}</script>
 </head>
 <body data-page="{slug}">
 <div id="splash" role="presentation">
@@ -57,7 +60,7 @@ def page(slug, title, desc, body, scripts=""):
 (function(){{
   var sp=document.getElementById('splash'); if(!sp) return;
   var last=0; try{{last=+localStorage.getItem('wc:intro')||0}}catch(e){{}}
-  var calm=document.documentElement.dataset.motion==='off';
+  var calm=document.documentElement.dataset.motion==='off'||document.documentElement.dataset.simple==='on';
   var force=/[?&]intro(&|=|$)/.test(location.search);
   if(!force && (calm || Date.now()-last<30*60*1000)){{ sp.remove(); return; }}
   try{{localStorage.setItem('wc:intro',Date.now())}}catch(e){{}}
@@ -123,6 +126,7 @@ def page(slug, title, desc, body, scripts=""):
 <script src="assets/data.js?v={VERSION}"></script>
 <script src="assets/config.js?v={VERSION}"></script>
 <script src="assets/app.js?v={VERSION}"></script>
+<script src="assets/a11y.js?v={VERSION}"></script>
 <script src="assets/assistant.js?v={VERSION}"></script>
 <script src="assets/interactive.js?v={VERSION}"></script>
 <script src="assets/sound.js?v={VERSION}"></script>

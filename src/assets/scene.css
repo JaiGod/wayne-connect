@@ -1,0 +1,78 @@
+/* Wayne Connect — home hero with the live 3D community tree */
+.hero.forest-hero{background:linear-gradient(180deg,#eef3e2 0%,#f6f0e1 55%,#e7eed6 100%);color:#18241b;padding:clamp(20px,4vw,44px) 0 28px;overflow:hidden}
+html[data-theme="dark"] .hero.forest-hero{background:linear-gradient(180deg,#0c1510 0%,#12201a 60%,#16261c 100%);color:#f3ecd9}
+.forest-hero h1{color:#173322;text-shadow:none}
+html[data-theme="dark"] .forest-hero h1{color:#f6f0e1}
+.forest-hero .lead{color:#2a3a2e;max-width:54ch}
+html[data-theme="dark"] .forest-hero .lead{color:#d9d3bf}
+.forest-hero .fh-pill{background:#1f3d2b!important;color:#f6f0e1!important}
+.fh-motto{font-weight:700;color:#7a5230;margin:.1em 0 .6em;font-size:1.05rem;letter-spacing:.01em}
+html[data-theme="dark"] .fh-motto{color:#e3b23c}
+.fh-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);align-items:center}
+.fh-copy{min-width:0}
+.forest-hero .quick a{background:rgba(31,61,43,.09);color:#173322;border:1px solid rgba(31,61,43,.25)}
+html[data-theme="dark"] .forest-hero .quick a{background:rgba(246,240,225,.08);color:#f3ecd9;border-color:rgba(246,240,225,.25)}
+.fh-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#community-tree.is-3d .fh-actions{display:none}
+.fh-stage{min-width:0}
+.scene3d{position:relative;width:100%;height:auto;aspect-ratio:5/4;max-height:min(72vh,640px);min-height:380px;border-radius:18px;isolation:isolate}
+.scene3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:pan-y;cursor:grab}
+.scene3d-canvas:active{cursor:grabbing}
+.scene3d-labels{position:absolute;inset:0;pointer-events:none;display:none}
+#community-tree.is-3d .scene3d-canvas,#community-tree.is-3d .scene3d-labels{display:block}
+#community-tree.is-3d .scene3d-fallback{display:none}
+.scene3d-fallback{position:absolute;inset:0;display:grid;place-items:center}
+.scene3d-fallback .ct-pic{position:relative;height:100%;aspect-ratio:1200/1030;max-width:100%}
+.scene3d-fallback .ct-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 1.2s ease}
+.scene3d-status{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;font-size:.85rem;background:rgba(24,36,27,.8);color:#f6f0e1;border-radius:999px;padding:.2em .9em}
+.scene3d-status:empty{display:none}
+/* lantern buttons */
+.s3-lantern{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;display:grid;place-items:center}
+.s3-ico{font-size:17px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.s3-lantern::before{content:"";position:absolute;inset:3px;border-radius:50%;border:3px solid transparent;transition:border-color .2s,box-shadow .2s}
+.s3-lantern:hover::before,.s3-lantern:focus-visible::before,.s3-lantern.picked::before{border-color:#fff;box-shadow:0 0 0 2px #18241b,0 0 18px 4px var(--c)}
+.s3-lantern:focus-visible{outline:none}
+.s3-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font:700 .8rem "Atkinson Hyperlegible",sans-serif;color:#f6f0e1;background:#18241b;border:2px solid var(--c);border-radius:999px;padding:.12em .65em;opacity:0;transition:opacity .2s;pointer-events:none}
+.s3-lantern:hover .s3-tag,.s3-lantern:focus-visible .s3-tag,.s3-lantern.picked .s3-tag{opacity:1}
+/* stone buttons: an oak plaque set on the stone */
+.s3-stone{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:.35em .9em;white-space:nowrap;font:700 1rem "Atkinson Hyperlegible",sans-serif;color:#fbf7ec;text-decoration:none;
+  background:linear-gradient(180deg,#7a5230,#5d3d22);border:2px solid #3b2716;border-radius:9px;box-shadow:0 3px 0 #2c1c0f,0 6px 14px rgba(0,0,0,.35);transition:box-shadow .15s,filter .15s}
+.s3-stone:hover,.s3-stone:focus-visible{filter:brightness(1.12);color:#fff}
+.s3-stone:focus-visible{outline:3px solid #e3b23c;outline-offset:3px}
+.s3-stone:active{box-shadow:0 1px 0 #2c1c0f,0 2px 6px rgba(0,0,0,.35)}
+.fh-bar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.fh-hint{margin:0;font-size:.95rem;color:#2a3a2e;flex:1 1 260px}
+html[data-theme="dark"] .fh-hint{color:#d9d3bf}
+.forest-hero #ct-light{color:#173322;border-color:#1f3d2b;background:rgba(255,255,255,.5)}
+html[data-theme="dark"] .forest-hero #ct-light{color:#f6f0e1;border-color:#f6f0e1;background:rgba(255,255,255,.06)}
+.forest-hero #ct-light[aria-pressed="true"]{background:#e3b23c;color:#231700;border-color:#e3b23c}
+#community-tree.glowing .ct-lit{opacity:1}#community-tree.glowing .ct-day{opacity:0}
+.fh-under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.fh-under .ct-info{min-height:0}
+.fh-under .ct-form{margin:0;max-width:none}
+.fh-under .ct-row input{border:2px solid #8b8f86}
+.forest-hero .ct-list li{background:rgba(47,93,58,.12);border-color:rgba(47,93,58,.4);color:inherit}
+.forest-hero .muted{color:#4b5a4e}
+html[data-theme="dark"] .forest-hero .muted{color:#b9b39f}
+@media (max-width:980px){.fh-grid{grid-template-columns:1fr}.scene3d{aspect-ratio:5/6;max-height:none;min-height:0}.fh-under{grid-template-columns:1fr}}
+@media (max-width:520px){.s3-stone{font-size:.86rem;padding:.3em .6em;gap:.25em}.s3-lantern{width:44px;height:44px}}
+html[data-3d="off"] .scene3d-canvas,html[data-3d="off"] .scene3d-labels,html[data-simple="on"] .scene3d-canvas,html[data-simple="on"] .scene3d-labels{display:none!important}
+/* hazy dawn sky and drifting mist behind the tree */
+.hero.forest-hero{position:relative;background:linear-gradient(180deg,#cfe2e3 0%,#e4eede 34%,#f7edd3 68%,#eef0dc 100%)}
+html[data-theme="dark"] .hero.forest-hero{background:linear-gradient(180deg,#0a1318 0%,#0f1d1c 45%,#16261c 100%)}
+.forest-hero::before,.forest-hero::after{content:"";position:absolute;left:-30%;right:-30%;pointer-events:none;z-index:0;filter:blur(28px);will-change:transform}
+.forest-hero::before{top:6%;height:38%;background:radial-gradient(ellipse 38% 55% at 22% 50%,rgba(255,255,255,.75),transparent 70%),radial-gradient(ellipse 30% 45% at 63% 40%,rgba(255,244,214,.7),transparent 70%),radial-gradient(ellipse 26% 40% at 88% 62%,rgba(255,255,255,.55),transparent 70%);animation:mistA 90s linear infinite alternate}
+.forest-hero::after{top:44%;height:34%;background:radial-gradient(ellipse 34% 50% at 35% 50%,rgba(255,255,255,.6),transparent 70%),radial-gradient(ellipse 36% 55% at 78% 55%,rgba(238,244,226,.75),transparent 70%);animation:mistB 120s linear infinite alternate}
+html[data-theme="dark"] .forest-hero::before{background:radial-gradient(ellipse 38% 55% at 22% 50%,rgba(120,160,150,.22),transparent 70%),radial-gradient(ellipse 30% 45% at 66% 40%,rgba(90,130,140,.2),transparent 70%)}
+html[data-theme="dark"] .forest-hero::after{background:radial-gradient(ellipse 36% 55% at 60% 55%,rgba(110,150,130,.2),transparent 70%)}
+@keyframes mistA{from{transform:translateX(-6%)}to{transform:translateX(7%)}}
+@keyframes mistB{from{transform:translateX(8%)}to{transform:translateX(-6%)}}
+.forest-hero>.wrap{position:relative;z-index:1}
+html[data-motion="off"] .forest-hero::before,html[data-motion="off"] .forest-hero::after,html[data-anim="none"] .forest-hero::before,html[data-anim="none"] .forest-hero::after{animation:none}
+html[data-simple="on"] .forest-hero::before,html[data-simple="on"] .forest-hero::after,html[data-contrast="high"] .forest-hero::before,html[data-contrast="high"] .forest-hero::after{display:none}
+html[data-contrast="high"] .hero.forest-hero{background:#0b0f0c}
+/* the scene melts into the sky at its edges; at lantern time the box turns to dusk */
+.scene3d-canvas{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,#000 82%,transparent 100%);mask-composite:intersect}
+.scene3d::before{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(180deg,#1b2440 0%,#2d3350 45%,#3a3a44 75%,#1d2a22 100%);opacity:0;transition:opacity 1.4s ease;z-index:-1}
+#community-tree.glowing .scene3d::before{opacity:1}
+html[data-motion="off"] .scene3d::before{transition:none}

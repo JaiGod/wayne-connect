@@ -18,7 +18,8 @@
     housing:    ['nwr["amenity"="shelter"]', 'nwr["social_facility"~"shelter|group_home"]'],
     government: ['nwr["amenity"~"^(townhall|post_office|police|fire_station|courthouse|recycling)$"]["name"]', 'nwr["office"="government"]'],
     transport:  ['nwr["public_transport"="station"]', 'nwr["amenity"~"^(bus_station|ferry_terminal)$"]', 'nwr["park_ride"]'],
-    youth:      ['nwr["amenity"~"^(childcare|kindergarten|community_centre)$"]', 'nwr["leisure"="playground"]["name"]']
+    youth:      ['nwr["amenity"~"^(childcare|kindergarten|community_centre)$"]', 'nwr["leisure"="playground"]["name"]'],
+    volunteer:  [] // OpenStreetMap has no tag for volunteer opportunities, so this category uses the verified guide only
   };
   const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 
@@ -39,11 +40,12 @@
 
   async function fetchLive() {
     const cats = state.cat ? [state.cat] : Object.keys(OSM);
+    if (!cats.some(c => (OSM[c] || []).length)) return [];
     const key = `live:${state.center.lat.toFixed(3)},${state.center.lon.toFixed(3)}:${state.radius}:${cats.join("|")}`;
     const cached = store.get(key, null);
     if (cached && Date.now() - cached.t < 6 * 3600e3) return cached.items;
     const around = `(around:${state.radius},${state.center.lat},${state.center.lon})`;
-    const body = `[out:json][timeout:25];(${cats.flatMap(c => OSM[c]).map(s => s + around + ";").join("")});out center tags 400;`;
+    const body = `[out:json][timeout:25];(${cats.flatMap(c => OSM[c] || []).map(s => s + around + ";").join("")});out center tags 400;`;
     // Ask every public Overpass mirror at once and use the first valid answer.
     // (The main server is often busy; one mirror can reply with an HTML error page.)
     const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 35000);
@@ -181,9 +183,9 @@
       state.layer = L.layerGroup().addTo(state.map);
     }
     state.layer.clearLayers(); state.markers = {};
-    L.circle([state.center.lat, state.center.lon], { radius: state.radius, color: "#0b5470", weight: 1, fillOpacity: .04 }).addTo(state.layer);
+    L.circle([state.center.lat, state.center.lon], { radius: state.radius, color: "#2f5d3a", weight: 1, fillOpacity: .04 }).addTo(state.layer);
     guide.filter(r => r.lat).forEach(r => {
-      const m = L.circleMarker([r.lat, r.lon], { radius: 9, color: "#fff", weight: 2, fillColor: "#0b5470", fillOpacity: 1 })
+      const m = L.circleMarker([r.lat, r.lon], { radius: 9, color: "#fff", weight: 2, fillColor: "#2f5d3a", fillOpacity: 1 })
         .bindPopup(`<b>${esc(r.name)}</b><br>✅ Verified listing<br>${esc(r.address)}${r.phone ? "<br>" + esc(r.phone) : ""}<br><a href="${WC.dirHref(r.address)}" target="_blank" rel="noopener">Directions</a>`);
       m.addTo(state.layer); state.markers[r.id] = m;
     });
@@ -202,7 +204,7 @@
     render(); // show verified results and the selected category right away; live results join when ready
     try {
       state.liveItems = await fetchLive();
-      st.textContent = `Live: ${state.liveItems.length} community places found near ${state.center.name}.`; st.className = "status live-on";
+      st.textContent = state.cat && !(OSM[state.cat] || []).length ? "The live map has no data for this category. Showing the verified guide." : `Live: ${state.liveItems.length} community places found near ${state.center.name}.`; st.className = "status live-on";
       loadText();
       announce(`${state.liveItems.length} live places loaded`);
     } catch {

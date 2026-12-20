@@ -58,3 +58,11 @@ The AI runs in a Netlify Function so the key is never exposed in the browser.
 
 ## Data
 Resource information was verified in December 2026 from the sources listed on the Sources page. Map data © OpenStreetMap contributors (ODbL).
+
+## 3D and 2D artwork (Blender + Three.js)
+
+- `src/scene/blender_assets.py` builds the oak, lantern, stone, grass blade and ivy leaf in Blender and exports them as GLB (`src/assets/forest/`), and renders the bark, leaf-sprig, grass-strip and frame textures.
+- `src/scene/blender_tree_render.py` renders the two still pictures of the tree (`src/assets/tree/`) that show when live 3D is off or unavailable.
+- `src/scene/art2d.py` renders the flat artwork in `src/assets/forest2d/` (vine frame, vine divider, wooden medallion, plank, forest-floor strip).
+- `src/scene/scene3d.js` is the live scene (Three.js, MIT). Bundle it with `src/scene/build.sh` into `src/assets/scene3d.js`.
+- Every control in the scene is a normal HTML button or link placed over the 3D objects, so it works with a keyboard, touch and screen readers. Accessibility Settings can turn 3D off, lower the graphics quality or stop motion.
