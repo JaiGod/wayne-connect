@@ -5,7 +5,7 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.14.0"
+VERSION = "1.15.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
@@ -55,7 +55,7 @@ def page(slug, title, desc, body, scripts=""):
   document.documentElement.classList.add('sp-lock');
   var cv=document.getElementById('sp-fire'),c=cv.getContext('2d'),W,H,ps=[],raf,t0=performance.now(),done=false;
   function size(){{W=cv.width=innerWidth;H=cv.height=innerHeight}} size(); addEventListener('resize',size);
-  function spawn(n){{for(var i=0;i<n;i++){{var nm=document.querySelector('.sp-name').getBoundingClientRect(),x=nm.left+Math.random()*nm.width,y=nm.bottom-nm.height*.18+Math.random()*nm.height*.12;ps.push({{x:x,y:y,vx:(Math.random()-.5)*.8,vy:-(1.4+Math.random()*2.8),r:8+Math.random()*22,l:1,d:.012+Math.random()*.018,e:Math.random()<.12}})}}}}
+  function spawn(n){{var el=document.querySelector('.sp-name'); if(!el) return; var nm=el.getBoundingClientRect(); for(var i=0;i<n;i++){{var x=nm.left+Math.random()*nm.width,y=nm.bottom-nm.height*.18+Math.random()*nm.height*.12;ps.push({{x:x,y:y,vx:(Math.random()-.5)*.8,vy:-(1.4+Math.random()*2.8),r:8+Math.random()*22,l:1,d:.012+Math.random()*.018,e:Math.random()<.12}})}}}}
   function frame(t){{
     c.globalCompositeOperation='source-over'; c.fillStyle='rgba(8,2,0,.32)'; c.fillRect(0,0,W,H);
     c.globalCompositeOperation='lighter'; if(!done) spawn(14);

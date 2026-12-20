@@ -15,11 +15,12 @@
       <button class="btn btn-accent ai-fab" id="ai-fab" aria-expanded="false" aria-controls="ai-panel"><span aria-hidden="true">✨</span><span class="label">Ask the AI guide</span><span class="sr-only">Open the AI resource assistant</span></button>
       <section class="ai-panel" id="ai-panel" role="dialog" aria-modal="false" aria-labelledby="ai-title">
         <header><div><b id="ai-title">Wayne Connect AI Guide</b><small id="ai-mode">Ask in your own words</small></div>
-          <div><button id="ai-expand" title="Expand" aria-label="Expand the assistant" aria-pressed="false">⛶</button><button id="ai-clear" title="Clear chat" aria-label="Clear chat">🗑</button><button id="ai-close" aria-label="Close assistant">×</button></div></header>
+          <div><button id="ai-speak" title="Read answers aloud" aria-label="Read answers aloud" aria-pressed="false">🔇</button><button id="ai-expand" title="Expand" aria-label="Expand the assistant" aria-pressed="false">⛶</button><button id="ai-clear" title="Clear chat" aria-label="Clear chat">🗑</button><button id="ai-close" aria-label="Close assistant">×</button></div></header>
         <div class="ai-log" id="ai-log" aria-live="polite"></div>
         <div class="ai-suggest" id="ai-suggest">${SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join("")}</div>
         <form class="ai-form" id="ai-form"><label for="ai-in" class="sr-only">Your question</label>
-          <input id="ai-in" type="text" maxlength="500" autocomplete="off" placeholder="e.g. I just moved here with two kids…">
+          <input id="ai-in" type="text" maxlength="500" autocomplete="off" placeholder="Type, or tap 🎤 and talk…">
+          <button class="btn btn-ghost btn-sm ai-mic" id="ai-mic" type="button" aria-label="Talk to the guide" aria-pressed="false">🎤</button>
           <button class="btn btn-primary btn-sm" type="submit">Send</button></form>
         <div class="ai-foot">AI can make mistakes; confirm details with the provider. In an emergency call <a href="tel:911">911</a>; for crisis support call or text <a href="tel:988">988</a>. Please don't share private information.</div>
       </section>`);
@@ -34,6 +35,7 @@
     $("#ai-suggest").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
     $("#ai-form").addEventListener("submit", e => { e.preventDefault(); const v = $("#ai-in").value.trim(); if (v) { $("#ai-in").value = ""; ask(v); } });
     document.querySelectorAll("[data-open-ai]").forEach(b => b.addEventListener("click", () => { toggle(true); if (b.dataset.openAi) ask(b.dataset.openAi); }));
+    voiceChat(toggle);
     history.forEach(m => bubble(m.role === "user" ? "user" : "bot", m.content, m.ids));
     if (!history.length) greet(); else $("#ai-suggest").hidden = true;
   }
@@ -82,8 +84,54 @@
     }
     $("#typing")?.remove();
     bubble("bot", out.reply, out.ids);
+    window.WCVoiceChat?.reply(out.reply);
     history.push({ role: "assistant", content: out.reply, ids: out.ids || [], mode });
     store.set("ai-history", history.slice(-12)); busy = false;
+  }
+
+  /* ---------- Voice chat: talk to the guide, hear it answer, keep the conversation going ---------- */
+  function voiceChat(toggle) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const mic = $("#ai-mic"), spk = $("#ai-speak"), inp = $("#ai-in");
+    let speakOn = store.get("ai-speak", false), convo = false, rec = null, listening = false;
+    const tts = "speechSynthesis" in window;
+    const setSpk = () => { spk.textContent = speakOn ? "🔊" : "🔇"; spk.setAttribute("aria-pressed", speakOn); spk.title = speakOn ? "Answers are read aloud (tap to mute)" : "Read answers aloud"; };
+    if (!tts) spk.hidden = true; setSpk();
+    spk.onclick = () => { speakOn = !speakOn; store.set("ai-speak", speakOn); if (!speakOn) speechSynthesis.cancel(); setSpk(); };
+    const pickVoice = () => { const v = speechSynthesis.getVoices(); return v.find(x => /en-US/i.test(x.lang) && /natural|aria|jenny|guy|google us/i.test(x.name)) || v.find(x => /en-US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)); };
+    function speak(text, then) {
+      if (!tts || !(speakOn || convo)) { then?.(); return; }
+      speechSynthesis.cancel();
+      const clean = text.replace(/\*\*/g, "").replace(/\bext\.\s*/gi, "extension ").replace(/(\d{3})-(\d{3})-(\d{4})/g, "$1, $2, $3").replace(/[•#>_`]/g, "");
+      const u = new SpeechSynthesisUtterance(clean); const v = pickVoice(); if (v) u.voice = v; u.rate = 1.02; u.pitch = 1;
+      u.onend = () => then?.(); u.onerror = () => then?.();
+      speechSynthesis.speak(u);
+    }
+    const setMic = (on) => { listening = on; mic.setAttribute("aria-pressed", on || convo); mic.textContent = on ? "⏺" : convo ? "⏹" : "🎤"; mic.classList.toggle("live", on); mic.setAttribute("aria-label", convo ? "Stop voice conversation" : "Talk to the guide"); };
+    function note(msg) { const log = $("#ai-log"); log.insertAdjacentHTML("beforeend", `<div class="msg bot">${msg}</div>`); log.scrollTop = log.scrollHeight; }
+    async function listen() {
+      if (!SR) { note("🎤 Voice chat isn't supported in this browser. It works in Chrome and Edge. You can still type your question."); convo = false; setMic(false); return; }
+      try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); }
+      catch (e) { note(e.name === "NotFoundError" ? "🎤 No microphone was found. Plug one in or check your sound settings." : "🎤 The microphone is blocked. Click the 🔒 lock icon next to the web address → <b>Microphone</b> → <b>Allow</b>, then tap 🎤 again. Built-in app browsers may never allow it; Chrome and Edge do."); convo = false; setMic(false); return; }
+      speechSynthesis?.cancel();
+      rec = new SR(); rec.lang = "en-US"; rec.interimResults = true;
+      let finalText = "";
+      rec.onstart = () => { setMic(true); inp.value = ""; inp.placeholder = "Listening… speak now"; window.WCAudio?.sfx?.("start", 0.4); };
+      rec.onresult = (e) => { const t = [...e.results].map(r => r[0].transcript).join(" "); inp.value = t; if (e.results[e.results.length - 1].isFinal) finalText = t.trim(); };
+      rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { note("🎤 The microphone is blocked in this browser. Click the 🔒 lock icon by the web address and allow the microphone, or use Chrome or Edge."); convo = false; } else if (e.error === "no-speech") { note("🎤 I didn't hear anything. Tap 🎤 to try again."); convo = false; } };
+      rec.onend = () => { setMic(false); inp.placeholder = "Type, or tap 🎤 and talk…"; if (finalText) { inp.value = ""; ask(finalText); } else if (!convo) setMic(false); };
+      rec.start();
+    }
+    mic.onclick = () => {
+      if (listening) { convo = false; rec?.stop(); setMic(false); return; }
+      if (convo) { convo = false; speechSynthesis?.cancel(); setMic(false); return; }
+      convo = true; listen();
+    };
+    // Called after each answer: read it aloud, then listen again if we're in a voice conversation
+    window.WCVoiceChat = { reply(text) { speak(text, () => { if (convo && $("#ai-panel").classList.contains("open")) setTimeout(listen, 250); }); } };
+    // Closing the panel ends the conversation
+    $("#ai-close").addEventListener("click", () => { convo = false; rec?.abort?.(); speechSynthesis?.cancel(); setMic(false); });
+    if (tts) speechSynthesis.getVoices();
   }
 
   document.addEventListener("DOMContentLoaded", mount);

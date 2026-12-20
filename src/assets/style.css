@@ -361,3 +361,6 @@ html[data-motion="off"] .hero h1 .w,html[data-motion="off"] .rise{opacity:1;tran
 .voice-toast .v-x{position:absolute;top:6px;right:8px;background:none;border:none;color:#fff;font-size:1.3rem;min-width:36px;min-height:36px;cursor:pointer}
 .v-type{display:flex;gap:8px;margin-top:10px}
 .v-type input{min-height:42px;background:#fff;color:#1b2430}
+.ai-mic{min-width:48px;font-size:1.15rem;padding:0 10px}
+.ai-mic[aria-pressed="true"]{background:#c0587a;border-color:#c0587a;color:#fff}
+.ai-mic.live{animation:pulse 1s infinite}
