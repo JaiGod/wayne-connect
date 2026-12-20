@@ -15,11 +15,14 @@
       W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       stars = Array.from({ length: Math.round(W * H / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.85, r: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28, s: 0.6 + Math.random() * 1.6 }));
     };
+    const skyEl = $(".sky");
     const draw = (t) => {
       ctx.clearRect(0, 0, W, H);
+      const L = window.WCAudio?.level || 0; // music bass level: the sky pulses with the beat
+      skyEl.style.setProperty("--pulse", L.toFixed(3));
       for (const s of stars) {
-        const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.p + t / 1000 * s.s));
-        ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+        const a = Math.min(1, 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.p + t / 1000 * s.s)) + L * 0.6);
+        ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (1 + L * 1.2), 0, 6.28); ctx.fill();
         if (s.r > 1.4 && a > 0.9) { ctx.globalAlpha = a * 0.6; ctx.fillRect(s.x - 4, s.y - 0.4, 8, 0.8); ctx.fillRect(s.x - 0.4, s.y - 4, 0.8, 8); }
       }
       if (!shoot && Math.random() < 0.004) shoot = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.3, v: 9, life: 1 };

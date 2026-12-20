@@ -246,7 +246,7 @@ html[data-theme="dark"] body{background:
 .hero{background:linear-gradient(175deg,#0c1e3f 0%,#23306e 35%,#5b3a8c 62%,#c0587a 82%,#f6a36b 100%);isolation:isolate}
 html[data-theme="dark"] .hero{background:linear-gradient(175deg,#050b1c 0%,#121a45 40%,#35235f 70%,#7a3561 100%)}
 .sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.haze{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
+.haze{position:absolute;border-radius:50%;filter:blur(60px);opacity:calc(.55 + var(--pulse,0) * .45);scale:calc(1 + var(--pulse,0) * .25);mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
 .haze.h1{width:55vw;height:40vh;left:-10vw;top:5%;background:#5fd1d6}
 .haze.h2{width:50vw;height:45vh;right:-12vw;top:-10%;background:#b07cff;animation-duration:32s}
 .haze.h3{width:60vw;height:35vh;left:20vw;bottom:-18%;background:#ff9a7a;animation-duration:38s}
@@ -272,3 +272,31 @@ html[data-theme="dark"] .hero{background:linear-gradient(175deg,#050b1c 0%,#121a
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.haze,.shimmer,.mic.listening{animation:none}.reveal{opacity:1;transform:none}}
+
+/* ===== Music player & voice control ===== */
+.music-fab{position:fixed;left:20px;bottom:20px;z-index:80;width:60px;height:60px;border-radius:50%;padding:0;font-size:1.6rem;color:#fff;background:linear-gradient(135deg,#5b3a8c,#c0587a);box-shadow:0 10px 30px rgba(60,20,90,.35)}
+.music-fab.playing{animation:spin-glow 3s linear infinite}
+@keyframes spin-glow{0%{box-shadow:0 0 0 0 rgba(176,124,255,.6)}70%{box-shadow:0 0 0 14px rgba(176,124,255,0)}100%{box-shadow:0 0 0 0 rgba(176,124,255,0)}}
+#to-top{left:92px!important}
+.music-panel{position:fixed;left:20px;bottom:92px;z-index:90;width:min(360px,calc(100vw - 32px));background:linear-gradient(160deg,#1a1f4a,#3d2a6a 55%,#7a3561);color:#fff;border-radius:20px;padding:16px;box-shadow:0 20px 60px rgba(20,10,50,.5);display:none;flex-direction:column;gap:10px}
+.music-panel.open{display:flex}
+.m-head{display:flex;justify-content:space-between;align-items:start}
+.m-head b{display:block;font-size:1.15rem}.m-head small{opacity:.8}
+.m-head button{background:none;border:none;color:#fff;font-size:1.5rem;min-width:44px;min-height:44px;cursor:pointer}
+#m-viz{width:100%;height:90px;border-radius:12px;background:rgba(0,0,0,.25)}
+.music-panel input[type=range]{width:100%;accent-color:#ff9a7a;min-height:auto;padding:0;border:none;background:none}
+.m-time{font-size:.8rem;opacity:.8;text-align:right;margin-top:-6px}
+.m-ctrl{display:flex;justify-content:center;align-items:center;gap:8px}
+.m-ctrl button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50%;width:46px;height:46px;font-size:1.1rem;cursor:pointer}
+.m-ctrl button[aria-pressed="true"]{background:#ff9a7a;color:#1b0d03}
+.m-ctrl .m-big{width:62px;height:62px;font-size:1.5rem;background:#fff;color:#3d2a6a}
+.m-row{display:flex;align-items:center;gap:8px;font-weight:400}
+.m-row.toggle input{width:20px;height:20px;accent-color:#ff9a7a}
+.m-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:150px;overflow:auto}
+.m-list button{width:100%;text-align:left;background:rgba(255,255,255,.08);border:none;color:#fff;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+.m-list button[aria-current="true"]{background:rgba(255,154,122,.3)}
+.m-list small{opacity:.7}
+.m-credit{font-size:.75rem;opacity:.8;margin:0}.m-credit a{color:#ffd2b8}
+.voice-toast{position:fixed;top:120px;left:50%;transform:translateX(-50%);z-index:150;background:#1a1f4a;color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);max-width:min(560px,calc(100vw - 32px));text-align:center}
+#btn-voice[aria-pressed="true"]{background:#c0587a;border-color:#c0587a;animation:pulse 1s infinite}
+@media (max-width:600px){.music-fab{width:52px;height:52px;left:12px;bottom:12px}.music-panel{left:8px;bottom:72px}#to-top{left:72px!important;bottom:12px!important}}

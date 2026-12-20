@@ -272,7 +272,9 @@ const SOURCES = {
   37: ["Google web.dev — Web Vitals", "https://web.dev/articles/vitals"],
   38: ["Braille Institute — Atkinson Hyperlegible typeface", "https://www.brailleinstitute.org/freefont/"],
   39: ["Pew Research Center — Mobile Fact Sheet", "https://www.pewresearch.org/internet/fact-sheet/mobile/"],
-  40: ["Nielsen Norman Group — Usability 101", "https://www.nngroup.com/articles/usability-101-introduction-to-usability/"]
+  40: ["Nielsen Norman Group — Usability 101", "https://www.nngroup.com/articles/usability-101-introduction-to-usability/"],
+  41: ["Music: TAD, \"lofi Compilation\" (CC0 public domain), OpenGameArt.org", "https://opengameart.org/content/lofi-compilation"],
+  42: ["Sound effects: SFX Kit by Wyzowl (CC0 public domain)", "https://github.com/wyzowl/sfx-kit"]
 };
 
 /* Map coordinates for verified addresses (geocoded with OpenStreetMap Nominatim, Dec. 2026). */
