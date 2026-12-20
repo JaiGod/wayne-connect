@@ -275,7 +275,8 @@ const SOURCES = {
   40: ["Nielsen Norman Group — Usability 101", "https://www.nngroup.com/articles/usability-101-introduction-to-usability/"],
   41: ["Music: TAD, \"lofi Compilation\" (CC0 public domain), OpenGameArt.org", "https://opengameart.org/content/lofi-compilation"],
   42: ["Sound effects: SFX Kit by Wyzowl (CC0 public domain)", "https://github.com/wyzowl/sfx-kit"],
-  43: ["Wayne Connect screen designs (Figma)", "https://www.figma.com/design/ItQI3EjVIf2cTt8N4Vv7PK"]
+  43: ["Wayne Connect screen designs (Figma)", "https://www.figma.com/design/ItQI3EjVIf2cTt8N4Vv7PK"],
+  44: ["Intro music: “Epic Trailer Teaser” by jeremusic70, plus a cinematic boom by Universfield and a riser by Dragon Studio (Pixabay Content License, free to use)", "https://pixabay.com/service/license-summary/"]
 };
 
 /* Map coordinates for verified addresses (geocoded with OpenStreetMap Nominatim, Dec. 2026). */

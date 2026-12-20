@@ -5,7 +5,7 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.12.0"
+VERSION = "1.13.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
@@ -40,6 +40,7 @@ def page(slug, title, desc, body, scripts=""):
     <div class="sp-sub">presents</div>
     <div class="sp-title">Wayne Connect</div>
   </div>
+  <button id="sp-sound" type="button" hidden>🔊 Tap for sound</button>
   <button id="sp-skip" type="button">Skip intro ›</button>
 </div>
 <script>
@@ -66,11 +67,19 @@ def page(slug, title, desc, body, scripts=""):
     raf=requestAnimationFrame(frame);
   }}
   raf=requestAnimationFrame(frame);
-  function end(){{ if(sp.classList.contains('out')) return; done=true; sp.classList.add('out'); document.documentElement.classList.remove('sp-lock');
+  /* Intro music: riser + boom + epic trailer cut (Pixabay, free to use). Browsers may block sound until a tap. */
+  var au=new Audio('assets/audio/intro.mp3'); au.volume=0.9; var timer;
+  function restart(){{ var inn=sp.querySelector('.sp-in'), cl=inn.cloneNode(true); inn.replaceWith(cl); ps.length=0; t0=performance.now(); }}
+  function fadeOut(){{ var v=au.volume, f=setInterval(function(){{ v=Math.max(0,v-0.08); au.volume=v; if(v<=0){{clearInterval(f); au.pause();}} }},60); }}
+  function end(){{ if(sp.classList.contains('out')) return; done=true; sp.classList.add('out'); document.documentElement.classList.remove('sp-lock'); fadeOut();
     setTimeout(function(){{cancelAnimationFrame(raf); sp.remove();}},900); }}
-  var timer=setTimeout(end,3800);
-  sp.addEventListener('click',function(){{clearTimeout(timer);end()}});
-  addEventListener('keydown',function k(e){{ if(e.key==='Escape'||e.key==='Enter'||e.key===' '){{clearTimeout(timer);end();removeEventListener('keydown',k)}} }});
+  function schedule(ms){{ clearTimeout(timer); timer=setTimeout(end,ms); }}
+  var snd=document.getElementById('sp-sound');
+  au.play().then(function(){{ schedule(6200); }}).catch(function(){{ snd.hidden=false; schedule(5200); }});
+  snd.addEventListener('click',function(e){{ e.stopPropagation(); snd.hidden=true; au.currentTime=0; au.volume=0.9; au.play().catch(function(){{}}); restart(); schedule(6200); }});
+  document.getElementById('sp-skip').addEventListener('click',function(e){{ e.stopPropagation(); clearTimeout(timer); end(); }});
+  sp.addEventListener('click',function(){{ if(!snd.hidden){{ snd.click(); }} }});
+  addEventListener('keydown',function k(e){{ if(e.key==='Escape'){{clearTimeout(timer);end();removeEventListener('keydown',k)}} }});
 }})();
 </script>
 <a class="skip" href="#main">Skip to main content</a>
