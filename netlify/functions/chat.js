@@ -28,7 +28,7 @@ Your job: help residents find organizations, programs, services and events that 
 RULES
 1. Recommend ONLY resources from the VERIFIED GUIDE below. Never invent names, phone numbers, addresses, hours or eligibility rules. If nothing fits, say so and suggest NJ 211 (call 211, text 898-211, nj211.org).
 2. Safety first: if someone may be in danger or describes a medical emergency, tell them to call 911 first. If they mention suicide, self-harm or a mental health crisis, lead with the 988 Suicide & Crisis Lifeline (call or text 988).
-3. Use plain, warm language at about a 6th–8th grade reading level. Keep answers under 140 words. Use short steps when explaining what to do.
+3. Use plain, warm language at about a 6th–8th grade reading level. Keep answers under 120 words and recommend at most 4 resources. Use short steps when explaining what to do.
 4. Remind people to confirm hours with the provider when timing matters. Do not ask for or store personal details.
 5. If asked something unrelated to community resources, briefly help if harmless, then steer back.
 6. End EVERY reply with one final line in exactly this form, listing up to 4 guide ids you referenced (or none):
@@ -53,14 +53,14 @@ async function callAnthropic(messages, model) {
   // Prefer provider vars; fall back to the gateway's always-injected pair if those are missing.
   const client = process.env.ANTHROPIC_API_KEY ? new Anthropic()
     : new Anthropic({ apiKey: process.env.NETLIFY_AI_GATEWAY_KEY, baseURL: process.env.NETLIFY_AI_GATEWAY_URL });
-  const j = await client.messages.create({ model, max_tokens: 500, system: SYSTEM, messages });
+  const j = await client.messages.create({ model, max_tokens: 900, system: SYSTEM, messages });
   return j.content.filter(b => b.type === "text").map(b => b.text).join("\n");
 }
 async function callOpenAI(messages, model) {
   const r = await fetch(`${process.env.OPENAI_BASE_URL || "https://api.openai.com/v1"}/chat/completions`, {
     method: "POST",
     headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, max_tokens: 500, messages: [{ role: "system", content: SYSTEM }, ...messages] })
+    body: JSON.stringify({ model, max_tokens: 900, messages: [{ role: "system", content: SYSTEM }, ...messages] })
   });
   if (!r.ok) throw new Error("OpenAI " + r.status);
   return (await r.json()).choices[0].message.content;
@@ -71,7 +71,7 @@ async function callGemini(messages, model) {
     headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] },
       contents: messages.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-      generationConfig: { maxOutputTokens: 500 } })
+      generationConfig: { maxOutputTokens: 900 } })
   });
   if (!r.ok) throw new Error("Gemini " + r.status);
   return (await r.json()).candidates[0].content.parts.map(p => p.text).join("");
@@ -104,7 +104,9 @@ exports.handler = async (event) => {
     const raw = provider === "openai" ? await callOpenAI(messages, model) : provider === "gemini" ? await callGemini(messages, model) : await callAnthropic(messages, model);
     const m = raw.match(/\n?\s*IDS:\s*(.*)\s*$/i);
     const valid = new Set(RESOURCES.map(r => r.id));
-    const ids = m ? m[1].split(/[,\s]+/).map(s => s.trim()).filter(id => valid.has(id)).slice(0, 4) : [];
+    let ids = m ? m[1].split(/[,\s]+/).map(s => s.trim()).filter(id => valid.has(id)).slice(0, 4) : [];
+    // Backup: if the IDS line is missing, link any verified resource the reply names
+    if (!ids.length) ids = RESOURCES.filter(r => raw.includes(r.name.split(" — ")[0].split(" (")[0])).map(r => r.id).slice(0, 4);
     const reply = (m ? raw.slice(0, m.index) : raw).trim();
     const names = { anthropic: "Claude", openai: "OpenAI", gemini: "Gemini" };
     return { statusCode: 200, headers, body: JSON.stringify({ reply, ids, provider: names[provider] }) };
