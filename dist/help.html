@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Help Now | Wayne Connect — Community Resource Hub</title>
+<meta name="description" content="Urgent help lines for Wayne, NJ residents, plus a three-step guide that builds a personal list of local resources.">
+<meta name="theme-color" content="#0b5470">
+<meta property="og:title" content="Get Help Now | Wayne Connect">
+<meta property="og:description" content="Urgent help lines for Wayne, NJ residents, plus a three-step guide that builds a personal list of local resources.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=1.0.0">
+<script>/* apply saved theme before paint to avoid a flash */try{var t=JSON.parse(localStorage.getItem('wc:theme'));var c=JSON.parse(localStorage.getItem('wc:contrast'));var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(c)r.dataset.contrast=c;if(s)r.style.setProperty('--scale',s);}catch(e){}</script>
+</head>
+<body data-page="help">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="utility"><div class="wrap">
+  <div><a href="help.html">Emergency? Call 911</a> · Crisis: call or text <a href="tel:988">988</a> · Services: <a href="tel:211">211</a> · <span id="net-status" aria-live="polite"></span></div>
+  <div class="a11y-tools" role="group" aria-label="Display and language options">
+    <button id="btn-text-down" aria-label="Make text smaller">A−</button>
+    <button id="btn-text-up" aria-label="Make text larger">A+</button>
+    <button id="btn-contrast" aria-pressed="false">◐ High contrast</button>
+    <button id="btn-theme" aria-pressed="false">🌙 Dark</button>
+    <label class="sr-only" for="lang">Translate this page</label>
+    <select id="lang"><option value="">🌐 Language</option><option value="es">Español</option><option value="pt">Português</option><option value="ko">한국어</option><option value="zh-CN">中文</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="ar">العربية</option><option value="pl">Polski</option><option value="it">Italiano</option></select>
+  </div>
+</div></div>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0b5470"/>
+<path d="M24 9c-6.6 0-12 5.2-12 11.7 0 8.4 12 18.3 12 18.3s12-9.9 12-18.3C36 14.2 30.6 9 24 9z" fill="#fbf8f3"/>
+<path d="M17.5 22.5 24 17l6.5 5.5V29h-4.2v-4.3h-4.6V29h-4.2z" fill="#c2410c"/></svg><span>Wayne Connect<small>Community Resource Hub</small></span></a>
+  <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav"><span aria-hidden="true">☰</span> Menu</button>
+  <nav class="nav" id="site-nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="resources.html">Find Resources</a></li><li><a href="events.html">Events</a></li><li><a href="help.html" aria-current="page">Get Help Now</a></li><li><a href="about.html">About &amp; Planning</a></li><li><a href="sources.html">Sources</a></li></ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<section class="block" style="padding-bottom:10px"><div class="wrap">
+  <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Get help now</h1>
+  <p style="max-width:65ch;color:var(--ink-2)">If you or someone else is in danger, call 911 first. These free lines are answered 24 hours a day.</p>
+  <div class="crisis" style="margin-top:20px">
+    <a class="big" href="tel:911"><b>911</b>Emergency: police, fire or medical help</a>
+    <a class="big b3" href="tel:988"><b>988</b>Suicide &amp; Crisis Lifeline: call or text, free and confidential</a>
+    <a class="big b2" href="tel:211"><b>211</b>NJ 211: food, housing, utilities and more; text 898-211</a>
+  </div>
+  <p style="font-size:.85rem;color:var(--ink-2)">Sources: <a href="sources.html#s20">[20]</a> <a href="sources.html#s33">[33]</a></p>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="card wizard" style="max-width:860px;margin:0 auto">
+    <h2>Build my resource plan</h2>
+    <p style="color:var(--ink-2)">Answer three quick questions and we'll make a personal list you can save, print or share. Nothing you choose leaves your device.</p>
+    <div class="progress" aria-hidden="true"><span id="wiz-bar" style="width:33%"></span></div>
+    <form id="wizard">
+      <fieldset data-step="1">
+        <legend>Step 1 of 3: Who is this for?</legend>
+        <div class="opt-grid">
+          <label><input type="radio" name="who" value="family" checked> 👪 My family</label>
+          <label><input type="radio" name="who" value="senior"> 🧓 An older adult</label>
+          <label><input type="radio" name="who" value="youth"> 🧑‍🎓 A teen or student</label>
+          <label><input type="radio" name="who" value="me"> 🙋 Just me</label>
+        </div>
+      </fieldset>
+      <fieldset data-step="2" hidden>
+        <legend>Step 2 of 3: What do you need? (choose any)</legend>
+        <div class="opt-grid">
+          <label><input type="checkbox" name="need" value="food"> 🥫 Food</label>
+          <label><input type="checkbox" name="need" value="health"> 🩺 Health care</label>
+          <label><input type="checkbox" name="need" value="mental"> 💬 Someone to talk to</label>
+          <label><input type="checkbox" name="need" value="housing"> 🏠 Rent or bills</label>
+          <label><input type="checkbox" name="need" value="transport"> 🚌 Rides</label>
+          <label><input type="checkbox" name="need" value="recreation"> 🏊 Activities</label>
+          <label><input type="checkbox" name="need" value="education"> 📚 Learning &amp; internet</label>
+          <label><input type="checkbox" name="need" value="government"> 🏛️ Township paperwork</label>
+        </div>
+      </fieldset>
+      <fieldset data-step="3" hidden>
+        <legend>Step 3 of 3: How soon do you need help?</legend>
+        <div class="opt-grid">
+          <label><input type="radio" name="when" value="today" checked> ⏰ Today</label>
+          <label><input type="radio" name="when" value="week"> 📆 This week</label>
+          <label><input type="radio" name="when" value="plan"> 🗂 Just planning</label>
+        </div>
+      </fieldset>
+      <p id="wiz-error" class="notice danger" hidden role="alert">Please choose at least one need.</p>
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <button type="button" class="btn btn-ghost" id="wiz-back" disabled>← Back</button>
+        <button type="submit" class="btn btn-primary" id="wiz-next">Next →</button>
+      </div>
+    </form>
+  </div>
+  <div id="plan" tabindex="-1" style="margin-top:28px"></div>
+</div></section>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div class="cols">
+    <div><b style="font-size:1.1rem">Wayne Connect</b><p>One place to find the organizations, programs, services and events that support residents of Wayne, New Jersey.</p></div>
+    <div><b>Explore</b><ul><li><a href="index.html">Home</a></li><li><a href="resources.html">Find Resources</a></li><li><a href="events.html">Events</a></li><li><a href="help.html" aria-current="page">Get Help Now</a></li><li><a href="about.html">About &amp; Planning</a></li><li><a href="sources.html">Sources</a></li></ul></div>
+    <div><b>Need help now?</b><ul><li>Emergency: <a href="tel:911">911</a></li><li>Crisis line: call or text <a href="tel:988">988</a></li><li>NJ 211: call <a href="tel:211">211</a> or text 898-211</li><li>Wayne Town Hall: <a href="tel:9736941800">973-694-1800</a></li></ul></div>
+    <div><b>About this site</b><ul><li><a href="about.html#metrics">How we measure success</a></li><li><a href="about.html#accessibility">Accessibility statement</a></li><li><a href="sources.html">Sources &amp; credits</a></li></ul></div>
+  </div>
+  <small>Created by Jaineil Rana for FBLA Website Design 2026–2027 (Community Resource Website). Information was verified from the cited sources in December 2026; services can change, so please confirm with each provider. This independent student project is not affiliated with the Township of Wayne. Map data © OpenStreetMap contributors.</small>
+</div></footer>
+<script src="assets/data.js?v=1.0.0"></script>
+<script src="assets/config.js?v=1.0.0"></script>
+<script src="assets/app.js?v=1.0.0"></script>
+<script src="assets/assistant.js?v=1.0.0"></script>
+<script src="assets/pages.js?v=1.0.0"></script>
+</body>
+</html>

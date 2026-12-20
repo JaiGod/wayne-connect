@@ -1,0 +1,62 @@
+title: Home
+description: Find food, health care, senior programs, recreation, township services and events in Wayne, NJ, with live search, a map and an AI guide.
+scripts: <script src="assets/pages.js?v=1.0.0"></script>
+---
+<section class="hero">
+  <svg class="hero-art" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="30"/><path d="M10 100h180M100 10v180"/></g></svg>
+  <div class="wrap">
+    <p class="pill" style="background:rgba(255,255,255,.16);color:#fff">Wayne, New Jersey · Passaic County</p>
+    <h1>Every community resource in one place.</h1>
+    <p class="lead">Search local organizations, programs, services and events, or just tell our AI guide what you need. Every verified listing shows hours, directions and the source it came from.</p>
+    <form class="hero-search" action="resources.html" method="get" role="search">
+      <label for="home-q" class="sr-only">Search resources</label>
+      <input id="home-q" name="q" type="search" placeholder="Try “food pantry”, “swim lessons” or “heating bill”" autocomplete="off">
+      <button class="btn btn-accent" type="submit">Search</button>
+    </form>
+    <div class="quick" aria-label="Popular searches">
+      <a href="resources.html?cat=food">🥫 Food help</a><a href="resources.html?cat=seniors">🧓 Seniors</a><a href="resources.html?cat=mental">💬 Mental health</a><a href="resources.html?cat=recreation">🏊 Things to do</a><a href="events.html">📅 This week</a>
+    </div>
+  </div>
+</section>
+
+<section class="block"><div class="wrap">
+  <div class="section-head"><div><h2>Browse by need</h2><p>Ten categories named in plain language, built around everyday needs.</p></div><a class="btn btn-ghost" href="resources.html">See all resources →</a></div>
+  <div class="grid g-5" id="cat-tiles"></div>
+</div></section>
+
+<section class="block band"><div class="wrap">
+  <div class="grid g-2" style="align-items:center">
+    <div>
+      <span class="pill">✨ New</span>
+      <h2>Not sure where to start? Ask the AI guide.</h2>
+      <p>Describe your situation in your own words, such as “I just moved here with two kids” or “My mom needs rides to appointments.” The guide matches you with real Wayne resources from the verified list and never makes up phone numbers.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" data-open-ai="I just moved to Wayne with my family. What should I know about?">Try an example</button>
+        <button class="btn btn-ghost" data-open-ai="">Ask my own question</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="msg user" style="margin-left:auto">My heating bill is too high this winter.</div>
+      <div class="msg bot" style="margin-top:10px">Passaic County's Weatherization &amp; Home Energy Assistance program helps low-income families with heating costs. Call <b>973-569-4032</b>. If you don't qualify, ask about NJ SHARES. Wayne Social Services (ext. 3281) can also help.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="section-head"><div><h2>Coming up</h2><p>Regular public schedules, with real dates calculated for today.</p></div><a class="btn btn-ghost" href="events.html">Full calendar →</a></div>
+  <div class="grid g-3" id="home-events"></div>
+</div></section>
+
+<section class="block band"><div class="wrap">
+  <h2>Wayne Connect at a glance</h2>
+  <div class="stats" id="stats">
+    <div class="card stat"><b id="st-res">0</b><span>verified local listings</span></div>
+    <div class="card stat"><b>Hundreds</b><span>more places through live OpenStreetMap search</span></div>
+    <div class="card stat"><b id="st-src">0</b><span>cited sources</span></div>
+    <div class="card stat"><b>24/7</b><span>AI guide, plus offline mode</span></div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="notice danger"><b>In an emergency, call 911.</b> For mental health or suicide crisis support, call or text <a href="tel:988">988</a>. For help finding food, housing or utilities any time, call <a href="tel:211">211</a>. <a href="help.html">More urgent help →</a></div>
+</div></section>

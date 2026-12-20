@@ -1,0 +1,38 @@
+title: Events
+description: Community calendar for Wayne, NJ, including public meetings, senior club meetings and food pantry hours, with add-to-calendar downloads.
+scripts: <script src="assets/events.js?v=1.0.0"></script>
+---
+<section class="block" style="padding-bottom:10px"><div class="wrap">
+  <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Community events</h1>
+  <p style="max-width:65ch;color:var(--ink-2)">Public meetings, club gatherings and service hours from published schedules. Dates are calculated live from today's date. Pick a day to see what's happening, or add any event to your phone's calendar.</p>
+  <div class="chips" id="ev-chips" role="group" aria-label="Filter events by category" style="margin-top:14px"></div>
+</div></section>
+
+<section class="block" style="padding-top:20px"><div class="wrap grid g-2" style="align-items:start">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <button class="btn btn-ghost btn-sm" id="prev" aria-label="Previous month">←</button>
+      <h2 id="cal-title" style="margin:0;font-size:1.3rem" aria-live="polite"></h2>
+      <button class="btn btn-ghost btn-sm" id="next" aria-label="Next month">→</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <p style="font-size:.85rem;color:var(--ink-2);margin-bottom:0">Orange dots show events. The outlined date is today.</p>
+  </div>
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 id="list-title" tabindex="-1" style="margin:0;font-size:1.4rem"></h2>
+      <div><span id="ev-count" class="status"></span> <button class="btn btn-ghost btn-sm" id="show-all">Next 30 days</button></div>
+    </div>
+    <div class="grid" id="events" style="margin-top:14px"></div>
+  </div>
+</div></section>
+
+<section class="block band"><div class="wrap">
+  <h2>Official live calendars</h2>
+  <p>For one-time events such as concerts, classes and story times, these official calendars update daily:</p>
+  <div class="grid g-3">
+    <a class="card cat-tile" href="https://waynepubliclibrary.libcal.com/" target="_blank" rel="noopener"><span class="ico">📚</span><b>Wayne Public Library events</b><span class="count">Programs for kids, teens, adults and seniors; book study rooms</span></a>
+    <a class="card cat-tile" href="https://www.waynetownship.com/" target="_blank" rel="noopener"><span class="ico">🏛️</span><b>Township of Wayne calendar</b><span class="count">Council meetings, recreation and special events</span></a>
+    <a class="card cat-tile" href="https://waynetownship.com/golden-age-circle-of-wayne/" target="_blank" rel="noopener"><span class="ico">🧓</span><b>Golden Age Circle schedule</b><span class="count">Senior trips, luncheons and the annual senior picnic</span></a>
+  </div>
+</div></section>

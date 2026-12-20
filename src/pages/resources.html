@@ -1,0 +1,37 @@
+title: Find Resources
+description: Search verified Wayne, NJ community resources and live OpenStreetMap data for food, health, seniors, recreation, housing and more.
+scripts: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="assets/finder.js?v=1.0.0"></script>
+---
+<section class="block" style="padding-bottom:0"><div class="wrap">
+  <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Find resources</h1>
+  <p style="max-width:65ch;color:var(--ink-2)">Search the verified Wayne guide and live community map data at the same time. Live results come straight from OpenStreetMap each time you search, so new places appear automatically.</p>
+</div></section>
+
+<section class="block" style="padding-top:20px"><div class="wrap finder">
+  <aside class="filters" aria-label="Search filters">
+    <form id="search-form" role="search" class="card" style="display:grid;gap:10px">
+      <label for="q">What do you need?</label>
+      <input id="q" type="search" placeholder="food, pool, rides, flu shot…" autocomplete="off">
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <div class="card"><b id="cat-label">Category</b><div class="chips" id="chips" role="group" aria-labelledby="cat-label" style="margin-top:10px"></div></div>
+    <details class="card" open id="more-opts"><summary>Live data &amp; location options</summary><div style="display:grid;gap:12px;margin-top:12px">
+      <label class="toggle"><input type="checkbox" id="live-toggle"> <span><b>Include live map data</b><br><small>Pulls current places from OpenStreetMap.</small></span></label>
+      <div><label for="radius">Search distance</label>
+        <select id="radius"><option value="3000">2 miles</option><option value="5000">3 miles</option><option value="8000">5 miles</option><option value="16000">10 miles</option></select></div>
+      <form id="loc-form" style="display:grid;gap:8px"><label for="loc">Search near another place</label>
+        <input id="loc" type="text" placeholder="e.g. Totowa, NJ"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="submit">Go</button><button class="btn btn-ghost btn-sm" type="button" id="loc-me">📍 Near me</button><button class="btn btn-ghost btn-sm" type="button" id="loc-reset">Reset to Wayne</button></div></form>
+    </div></details>
+  </aside>
+
+  <div>
+    <div id="map" role="region" aria-label="Map of live community places"></div>
+    <p class="status" id="live-status" aria-live="polite">Loading live data…</p>
+    <div class="tabs" role="tablist" aria-label="Result views">
+      <button role="tab" data-view="all" aria-selected="true">All results</button>
+      <button role="tab" data-view="saved" aria-selected="false">★ My List</button>
+    </div>
+    <div class="results-bar"><span id="count" class="status" aria-live="polite"></span><button class="btn btn-ghost btn-sm no-print" id="print-list">🖨 Print My List</button></div>
+    <div id="results" tabindex="-1"></div>
+  </div>
+</div></section>

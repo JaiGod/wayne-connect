@@ -1,0 +1,8 @@
+{
+  "name": "wayne-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wayne Connect — Community Resource Hub (FBLA Website Design 2026-27)",
+  "scripts": { "build": "python3 build.py" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.23.0" }
+}

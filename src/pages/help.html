@@ -1,0 +1,60 @@
+title: Get Help Now
+description: Urgent help lines for Wayne, NJ residents, plus a three-step guide that builds a personal list of local resources.
+scripts: <script src="assets/pages.js?v=1.0.0"></script>
+---
+<section class="block" style="padding-bottom:10px"><div class="wrap">
+  <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Get help now</h1>
+  <p style="max-width:65ch;color:var(--ink-2)">If you or someone else is in danger, call 911 first. These free lines are answered 24 hours a day.</p>
+  <div class="crisis" style="margin-top:20px">
+    <a class="big" href="tel:911"><b>911</b>Emergency: police, fire or medical help</a>
+    <a class="big b3" href="tel:988"><b>988</b>Suicide &amp; Crisis Lifeline: call or text, free and confidential</a>
+    <a class="big b2" href="tel:211"><b>211</b>NJ 211: food, housing, utilities and more; text 898-211</a>
+  </div>
+  <p style="font-size:.85rem;color:var(--ink-2)">Sources: <a href="sources.html#s20">[20]</a> <a href="sources.html#s33">[33]</a></p>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="card wizard" style="max-width:860px;margin:0 auto">
+    <h2>Build my resource plan</h2>
+    <p style="color:var(--ink-2)">Answer three quick questions and we'll make a personal list you can save, print or share. Nothing you choose leaves your device.</p>
+    <div class="progress" aria-hidden="true"><span id="wiz-bar" style="width:33%"></span></div>
+    <form id="wizard">
+      <fieldset data-step="1">
+        <legend>Step 1 of 3: Who is this for?</legend>
+        <div class="opt-grid">
+          <label><input type="radio" name="who" value="family" checked> 👪 My family</label>
+          <label><input type="radio" name="who" value="senior"> 🧓 An older adult</label>
+          <label><input type="radio" name="who" value="youth"> 🧑‍🎓 A teen or student</label>
+          <label><input type="radio" name="who" value="me"> 🙋 Just me</label>
+        </div>
+      </fieldset>
+      <fieldset data-step="2" hidden>
+        <legend>Step 2 of 3: What do you need? (choose any)</legend>
+        <div class="opt-grid">
+          <label><input type="checkbox" name="need" value="food"> 🥫 Food</label>
+          <label><input type="checkbox" name="need" value="health"> 🩺 Health care</label>
+          <label><input type="checkbox" name="need" value="mental"> 💬 Someone to talk to</label>
+          <label><input type="checkbox" name="need" value="housing"> 🏠 Rent or bills</label>
+          <label><input type="checkbox" name="need" value="transport"> 🚌 Rides</label>
+          <label><input type="checkbox" name="need" value="recreation"> 🏊 Activities</label>
+          <label><input type="checkbox" name="need" value="education"> 📚 Learning &amp; internet</label>
+          <label><input type="checkbox" name="need" value="government"> 🏛️ Township paperwork</label>
+        </div>
+      </fieldset>
+      <fieldset data-step="3" hidden>
+        <legend>Step 3 of 3: How soon do you need help?</legend>
+        <div class="opt-grid">
+          <label><input type="radio" name="when" value="today" checked> ⏰ Today</label>
+          <label><input type="radio" name="when" value="week"> 📆 This week</label>
+          <label><input type="radio" name="when" value="plan"> 🗂 Just planning</label>
+        </div>
+      </fieldset>
+      <p id="wiz-error" class="notice danger" hidden role="alert">Please choose at least one need.</p>
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <button type="button" class="btn btn-ghost" id="wiz-back" disabled>← Back</button>
+        <button type="submit" class="btn btn-primary" id="wiz-next">Next →</button>
+      </div>
+    </form>
+  </div>
+  <div id="plan" tabindex="-1" style="margin-top:28px"></div>
+</div></section>

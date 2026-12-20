@@ -1,0 +1,40 @@
+# Wayne Connect — Community Resource Hub
+
+**FBLA Website Design 2026–2027 · Topic: Community Resource Website**
+Created by Jaineil Rana.
+
+Wayne Connect gathers the organizations, programs, services and events that support residents of Wayne, New Jersey into one accessible, searchable site.
+
+## Features
+- **Verified local guide:** 32 Wayne resources, each with hours, phone, directions and numbered citations.
+- **Live search:** pulls current places from OpenStreetMap (Overpass API) and shows them on a Leaflet map, with a search-radius control and "search near another place."
+- **AI guide (every page):** answers plain-language questions using Claude (or OpenAI or Gemini), grounded only in the verified guide (retrieval-augmented generation). Points to 911 or 988 first in a crisis. Falls back to an on-device answer engine when offline.
+- **Community calendar:** real upcoming dates generated from published recurring schedules, with downloadable .ics calendar events.
+- **Get Help Now:** 911, 988 and 211 buttons, plus a three-step wizard that builds a personal plan you can save, print or share.
+- **My List:** save any listing and print it.
+- **Accessibility:** WCAG 2.2 AA target, Atkinson Hyperlegible font, text size, high-contrast and dark modes, skip link, keyboard support, screen-reader announcements, translation into ten languages.
+- **Works offline:** service worker (progressive web app).
+- **Metrics:** KPI plan plus a live, privacy-friendly on-device usage dashboard and a Web Vitals check (About page).
+
+## Project structure
+```
+src/pages/        page content (one file per page)
+src/assets/       CSS, JavaScript, data.js (the verified guide), icon
+build.py          applies one shared template to every page -> dist/
+netlify/functions/chat.js   secure AI proxy (API key stays on the server)
+dist/             the built website (served by GitHub Pages and Netlify)
+```
+
+## Build
+```
+python3 build.py
+```
+
+## AI setup
+The AI runs in a Netlify Function so the key is never exposed in the browser.
+- On Netlify, the **AI Gateway** supplies Claude access automatically after the first production deploy, with no key needed.
+- To use your own key instead, add `ANTHROPIC_API_KEY` (or set `AI_PROVIDER=openai` with `OPENAI_API_KEY`, or `AI_PROVIDER=gemini` with `GEMINI_API_KEY`) in Netlify under **Project configuration → Environment variables**. `AI_MODEL` overrides the model.
+- **Never commit an API key to this repository.**
+
+## Data
+Resource information was verified in December 2026 from the sources listed on the Sources page. Map data © OpenStreetMap contributors (ODbL).
