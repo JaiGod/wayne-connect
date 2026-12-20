@@ -5,6 +5,26 @@ Created by Jaineil Rana.
 
 Wayne Connect gathers the organizations, programs, services and events that support residents of Wayne, New Jersey into one accessible, searchable site.
 
+## Install Wayne Connect
+
+**[Open Wayne Connect on your phone](https://jaigod.github.io/wayne-connect/)**
+
+On a computer? Scan this code with your phone’s camera.
+
+[![QR code to open Wayne Connect](media/wayne-connect-qr.png)](https://jaigod.github.io/wayne-connect/)
+
+### Samsung and other Android phones
+
+1. Open the link in **Chrome**. If it opens inside GitHub, choose **Open in browser**.
+2. Tap **⋮** → **Add to Home screen** → **Install**.
+3. Confirm, then tap the **Wayne Connect** icon on your Home screen.
+
+If Chrome offers **Create shortcut** instead, tap it for quick access. The web app works without an APK.
+
+### iPhone
+
+Open the link in **Safari**, tap **Share** → **Add to Home Screen**, turn on **Open as Web App** if shown, then tap **Add**.
+
 ## Features
 - **Verified local guide:** 32 Wayne resources, each with hours, phone, directions and numbered citations.
 - **Live search:** pulls current places from OpenStreetMap (Overpass API) and shows them on a Leaflet map, with a search-radius control and "search near another place."
