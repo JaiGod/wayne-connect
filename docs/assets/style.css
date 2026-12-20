@@ -13,13 +13,6 @@ html[data-theme="dark"]{
   --brand:#5cc2e6; --brand-ink:#06202b; --brand-2:#8fd6ef; --accent:#ffa36b; --accent-soft:#3a2516;
   --line:#2c3b4a; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35); --danger:#ff8a7a; --ok:#6fd3a0;
 }
-html[data-contrast="high"]{
-  --bg:#ffffff; --surface:#ffffff; --surface-2:#ffffff; --ink:#000000; --ink-2:#000000;
-  --brand:#00004d; --brand-ink:#ffffff; --brand-2:#000000; --accent:#7a1c00; --accent-soft:#ffffff; --line:#000000;
-}
-html[data-contrast="high"][data-theme="dark"]{
-  --bg:#000; --surface:#000; --surface-2:#000; --ink:#fff; --ink-2:#fff; --brand:#ffff00; --brand-ink:#000; --brand-2:#ffff00; --accent:#ffff00; --line:#fff;
-}
 html{font-size:calc(100% * var(--scale,1));scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
@@ -48,7 +41,7 @@ html[data-theme="dark"] .utility{background:#08111a}
 .a11y-tools select option{color:#000}
 @media (max-width:600px){.utility .wrap{font-size:.8rem}.a11y-tools button,.a11y-tools select{padding:3px 9px;font-size:.78rem}}
 details.card summary{font-weight:700;cursor:pointer;min-height:32px}
-.a11y-tools button[aria-pressed="true"]{background:#fff;color:var(--brand-2)}
+.a11y-tools button[aria-pressed="true"]{background:#fff;color:#073a4f}
 
 /* Header */
 .site-header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
@@ -86,7 +79,6 @@ label{font-weight:700}
 /* Hero */
 .hero{background:linear-gradient(160deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;padding:64px 0 72px;position:relative;overflow:hidden}
 html[data-theme="dark"] .hero{background:linear-gradient(160deg,#0c3a4d,#06202b)}
-html[data-contrast="high"] .hero{background:var(--brand)}
 .hero h1{color:#fff;max-width:16ch}
 .hero p.lead{font-size:1.2rem;max-width:56ch;opacity:.95}
 .hero-search{margin-top:28px;background:var(--surface);border-radius:18px;padding:10px;display:flex;gap:10px;max-width:720px;box-shadow:0 10px 40px rgba(0,0,0,.25)}

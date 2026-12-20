@@ -12,8 +12,8 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=1.1.0">
-<script>/* apply saved theme before paint to avoid a flash */try{var t=JSON.parse(localStorage.getItem('wc:theme'));var c=JSON.parse(localStorage.getItem('wc:contrast'));var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(c)r.dataset.contrast=c;if(s)r.style.setProperty('--scale',s);}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=1.2.0">
+<script>/* apply saved theme before paint to avoid a flash */try{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);}catch(e){}</script>
 </head>
 <body data-page="resources">
 <a class="skip" href="#main">Skip to main content</a>
@@ -22,7 +22,6 @@
   <div class="a11y-tools" role="group" aria-label="Display and language options">
     <button id="btn-text-down" aria-label="Make text smaller">A−</button>
     <button id="btn-text-up" aria-label="Make text larger">A+</button>
-    <button id="btn-contrast" aria-pressed="false">◐ High contrast</button>
     <button id="btn-theme" aria-pressed="false">🌙 Dark</button>
     <label class="sr-only" for="lang">Translate this page</label>
     <select id="lang"><option value="">🌐 Language</option><option value="es">Español</option><option value="pt">Português</option><option value="ko">한국어</option><option value="zh-CN">中文</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="ar">العربية</option><option value="pl">Polski</option><option value="it">Italiano</option></select>
@@ -81,10 +80,10 @@
   </div>
   <small>Created by Jaineil Rana for FBLA Website Design 2026–2027 (Community Resource Website). Information was verified from the cited sources in December 2026; services can change, so please confirm with each provider. This independent student project is not affiliated with the Township of Wayne. Map data © OpenStreetMap contributors.</small>
 </div></footer>
-<script src="assets/data.js?v=1.1.0"></script>
-<script src="assets/config.js?v=1.1.0"></script>
-<script src="assets/app.js?v=1.1.0"></script>
-<script src="assets/assistant.js?v=1.1.0"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="assets/finder.js?v=1.1.0"></script>
+<script src="assets/data.js?v=1.2.0"></script>
+<script src="assets/config.js?v=1.2.0"></script>
+<script src="assets/app.js?v=1.2.0"></script>
+<script src="assets/assistant.js?v=1.2.0"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="assets/finder.js?v=1.2.0"></script>
 </body>
 </html>

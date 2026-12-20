@@ -23,17 +23,14 @@ const WC = (() => {
     const root = document.documentElement;
     const theme = store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     root.dataset.theme = theme;
-    root.dataset.contrast = store.get("contrast", "normal");
     root.style.setProperty("--scale", store.get("scale", 1));
-    const t = $("#btn-theme"), c = $("#btn-contrast");
+    const t = $("#btn-theme");
     if (t) { t.setAttribute("aria-pressed", theme === "dark"); t.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark"; }
-    if (c) c.setAttribute("aria-pressed", root.dataset.contrast === "high");
   }
 
   function initShell() {
     applyPrefs();
     $("#btn-theme")?.addEventListener("click", () => { store.set("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark"); applyPrefs(); });
-    $("#btn-contrast")?.addEventListener("click", () => { store.set("contrast", document.documentElement.dataset.contrast === "high" ? "normal" : "high"); applyPrefs(); });
     $("#btn-text-up")?.addEventListener("click", () => { store.set("scale", Math.min(1.5, +(store.get("scale", 1) + 0.1).toFixed(2))); applyPrefs(); });
     $("#btn-text-down")?.addEventListener("click", () => { store.set("scale", Math.max(0.9, +(store.get("scale", 1) - 0.1).toFixed(2))); applyPrefs(); });
     $("#lang")?.addEventListener("change", (e) => {

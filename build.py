@@ -5,7 +5,7 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
@@ -30,7 +30,7 @@ def page(slug, title, desc, body, scripts=""):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="assets/style.css?v={VERSION}">
-<script>/* apply saved theme before paint to avoid a flash */try{{var t=JSON.parse(localStorage.getItem('wc:theme'));var c=JSON.parse(localStorage.getItem('wc:contrast'));var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(c)r.dataset.contrast=c;if(s)r.style.setProperty('--scale',s);}}catch(e){{}}</script>
+<script>/* apply saved theme before paint to avoid a flash */try{{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);}}catch(e){{}}</script>
 </head>
 <body data-page="{slug}">
 <a class="skip" href="#main">Skip to main content</a>
@@ -39,7 +39,6 @@ def page(slug, title, desc, body, scripts=""):
   <div class="a11y-tools" role="group" aria-label="Display and language options">
     <button id="btn-text-down" aria-label="Make text smaller">A−</button>
     <button id="btn-text-up" aria-label="Make text larger">A+</button>
-    <button id="btn-contrast" aria-pressed="false">◐ High contrast</button>
     <button id="btn-theme" aria-pressed="false">🌙 Dark</button>
     <label class="sr-only" for="lang">Translate this page</label>
     <select id="lang"><option value="">🌐 Language</option><option value="es">Español</option><option value="pt">Português</option><option value="ko">한국어</option><option value="zh-CN">中文</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="ar">العربية</option><option value="pl">Polski</option><option value="it">Italiano</option></select>
