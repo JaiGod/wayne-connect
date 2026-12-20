@@ -5,7 +5,7 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.20.3"
+VERSION = "1.20.4"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 

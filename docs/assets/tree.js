@@ -58,7 +58,13 @@
     // ---- live 3D: start, stop and restart as settings change
     const want3d = () => root.dataset["3d"] !== "off" && root.dataset.simple !== "on" && root.dataset.contrast !== "high" && webgl();
     const quality = () => stepped || (["high", "medium", "low"].includes(root.dataset.quality) ? root.dataset.quality : autoQuality());
+    let busy = false, again = false;
     async function start() {
+      if (busy) { again = true; return; }          // one scene at a time: a second start waits for the first to finish
+      busy = true;
+      try { await startNow(); } finally { busy = false; if (again) { again = false; start(); } }
+    }
+    async function startNow() {
       const mine = ++token;
       if (scene) { scene.dispose(); scene = null; }
       box.classList.remove("is-3d");
@@ -80,7 +86,9 @@
     }
     let last = "";
     const key = () => [root.dataset["3d"], root.dataset.simple, root.dataset.quality, root.dataset.contrast].join("|");
-    const sync = () => { if (key() !== last) { last = key(); stepped = null; start(); } else if (scene) { scene.setMotion(motionOn()); scene.setDark(root.dataset.theme === "dark"); } };
+    let syncT = 0;
+    const syncNow = () => { if (key() !== last) { last = key(); stepped = null; start(); } else if (scene) { scene.setMotion(motionOn()); scene.setDark(root.dataset.theme === "dark"); } };
+    const sync = () => { clearTimeout(syncT); syncT = setTimeout(syncNow, 150); };   // several settings can change at once (Reset)
     document.addEventListener("wc:prefs", sync);
     new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-theme", "data-motion", "data-3d", "data-simple", "data-quality", "data-anim", "data-contrast"] });
     last = key();
