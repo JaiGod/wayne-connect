@@ -158,11 +158,13 @@
         btn.classList.add("listening"); announce("Listening. Say what you need.");
         rec.onresult = (e) => { input.value = [...e.results].map(r => r[0].transcript).join(""); input.dispatchEvent(new Event("input", { bubbles: true })); };
         rec.onend = () => { btn.classList.remove("listening"); if (input.value.trim()) f.requestSubmit(); };
-        rec.onerror = () => btn.classList.remove("listening");
+        rec.onerror = (e) => { btn.classList.remove("listening"); if (e.error !== "aborted" && e.error !== "no-speech") announce("Voice search is unavailable here: " + (e.error === "not-allowed" ? "the microphone is blocked. Click the lock icon by the web address and allow the microphone." : e.error)); if (e.error === "not-allowed") alertBox("🎙 The microphone is blocked. Click the 🔒 lock icon next to the web address → Microphone → Allow. Built-in app browsers may never allow it; Chrome and Edge do."); };
         rec.start();
       });
     });
   }
+
+  function alertBox(msg) { const t = document.querySelector(".voice-toast"); if (!t) return; t.innerHTML = msg + '<button class="v-x" aria-label="Close">×</button>'; t.hidden = false; t.querySelector(".v-x").onclick = () => t.hidden = true; }
 
   /* ---------- Card tools: listen, share, helpful ---------- */
   function cardTools() {

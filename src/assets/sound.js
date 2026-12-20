@@ -148,6 +148,13 @@
 
   /* ---------- Voice control ---------- */
   const PAGES = { home: "index", resources: "resources", resource: "resources", find: "resources", events: "events", calendar: "events", help: "help", purpose: "purpose", about: "purpose", sources: "sources" };
+  const VOICE_HELP = {
+    "not-allowed": "🎙 The microphone is blocked. Click the 🔒 lock icon next to the web address → <b>Microphone</b> → <b>Allow</b>, then try again. (Some built-in app browsers never allow microphones; open the site in Chrome or Edge.)",
+    "service-not-allowed": "🎙 This browser doesn't allow voice recognition. Open the site in Chrome or Edge, or type a command below.",
+    "audio-capture": "🎙 No microphone was found. Plug one in or check Windows sound settings, then try again.",
+    "network": "🎙 Voice recognition needs an internet connection. Check your Wi-Fi and try again.",
+    "no-speech": "🎙 I didn't hear anything. Tap 🎙 Voice and speak right after the beep."
+  };
   function voiceControl() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const holder = $(".a11y-tools"); if (!holder) return;
@@ -155,21 +162,38 @@
     b.setAttribute("aria-label", "Voice control: say a command like play music or go to events");
     holder.prepend(b);
     const toast = document.createElement("div"); toast.className = "voice-toast"; toast.setAttribute("role", "status"); toast.hidden = true; document.body.appendChild(toast);
-    const say = (t, ms = 3500) => { toast.innerHTML = t; toast.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => toast.hidden = true, ms); };
-    if (!SR) { b.onclick = () => say("Voice control works in Chrome and Edge. Try opening the site there."); return; }
-    b.onclick = () => {
-      ensureCtx(); const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
-      b.setAttribute("aria-pressed", "true"); sfx("start", 0.5);
-      say("🎙 Listening… try <b>“play music”</b>, <b>“next song”</b>, <b>“go to events”</b>, <b>“search food pantry”</b>, <b>“dark mode”</b> or <b>“ask how do I get a birth certificate”</b>", 8000);
-      rec.onresult = (e) => run(e.results[0][0].transcript.toLowerCase().trim());
-      rec.onend = () => b.setAttribute("aria-pressed", "false");
-      rec.onerror = () => say("I didn't catch that. Tap 🎙 Voice and try again.");
-      rec.start();
+    const say = (t, ms = 4000, typed = false) => {
+      toast.innerHTML = t + (typed ? `<form class="v-type"><label class="sr-only" for="v-cmd">Type a command</label><input id="v-cmd" placeholder="Type a command, e.g. play music" autocomplete="off"><button class="btn btn-accent btn-sm">Go</button></form>` : "") + `<button class="v-x" aria-label="Close">×</button>`;
+      toast.hidden = false; clearTimeout(say.t); if (ms) say.t = setTimeout(() => toast.hidden = true, ms);
+      toast.querySelector(".v-x").onclick = () => toast.hidden = true;
+      const f = toast.querySelector(".v-type"); if (f) { const i = f.querySelector("input"); i.focus(); f.onsubmit = (e) => { e.preventDefault(); if (i.value.trim()) run(i.value.toLowerCase().trim()); }; }
+    };
+    const hints = "try <b>“play music”</b>, <b>“next song”</b>, <b>“go to events”</b>, <b>“search food pantry”</b>, <b>“dark mode”</b> or <b>“ask how do I get a birth certificate”</b>";
+    let listening = false, rec;
+    b.onclick = async () => {
+      ensureCtx();
+      if (!SR) { say("🎙 Voice recognition isn't supported in this browser (it works in Chrome and Edge). You can type a command instead:", 0, true); return; }
+      if (listening) { rec?.stop(); return; }
+      // Ask for the microphone first so the browser shows a clear permission prompt
+      try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); }
+      catch (e) { say(VOICE_HELP[e.name === "NotFoundError" ? "audio-capture" : "not-allowed"] + "<br>Or type a command:", 0, true); return; }
+      rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 3;
+      let heard = "";
+      rec.onstart = () => { listening = true; b.setAttribute("aria-pressed", "true"); b.textContent = "🎙 Listening…"; sfx("start", 0.5); say("🎙 Listening… " + hints, 0); };
+      rec.onresult = (e) => {
+        heard = [...e.results].map(r => r[0].transcript).join(" ").trim();
+        toast.innerHTML = `🎙 Hearing: <b>“${esc(heard)}”</b>`;
+        if (e.results[e.results.length - 1].isFinal) { rec.stop(); run(heard.toLowerCase()); }
+      };
+      rec.onerror = (e) => { if (e.error !== "aborted") say((VOICE_HELP[e.error] || "🎙 Voice stopped (" + esc(e.error) + "). Try again.") + (e.error === "no-speech" ? "" : "<br>Or type a command:"), e.error === "no-speech" ? 5000 : 0, e.error !== "no-speech"); };
+      rec.onend = () => { listening = false; b.setAttribute("aria-pressed", "false"); b.textContent = "🎙 Voice"; };
+      try { rec.start(); } catch { say(VOICE_HELP["service-not-allowed"], 0, true); }
     };
     function run(c) {
+      c = c.replace(/[.!?]+$/, "");
       say(`You said: “${esc(c)}”`);
       let m;
-      if (/\b(play|start|resume)\b.*\b(music|song|songs)\b|^play$/.test(c)) { play(); $("#m-panel").classList.add("open"); }
+      if (/\b(play|start|resume)\b.*\b(music|song|songs)\b|^play$|^music$/.test(c)) { play(); $("#m-panel").classList.add("open"); }
       else if (/\b(pause|stop)\b/.test(c)) pause();
       else if (/\bnext\b|\bskip\b/.test(c)) next();
       else if (/\b(previous|go back a song|last song)\b/.test(c)) prev();
@@ -181,10 +205,10 @@
       else if (/\b(bigger|larger) text\b|zoom in/.test(c)) $("#btn-text-up").click();
       else if (/\bsmaller text\b|zoom out/.test(c)) $("#btn-text-down").click();
       else if ((m = c.match(/^(?:search|find|look up|search for)\s+(?:for\s+)?(.+)/))) location.href = "resources.html?q=" + encodeURIComponent(m[1]);
-      else if ((m = c.match(/^(?:ask|hey guide|question)\s+(.+)/))) { $("#ai-fab").click(); const i = $("#ai-in"); i.value = m[1]; $("#ai-form").requestSubmit(); }
+      else if ((m = c.match(/^(?:ask|hey guide|question)\s+(.+)/))) { if (!$("#ai-panel").classList.contains("open")) $("#ai-fab").click(); const i = $("#ai-in"); i.value = m[1]; $("#ai-form").requestSubmit(); }
       else if ((m = c.match(/\b(?:go to|open|show)\s+(?:the\s+)?(\w+)/)) && PAGES[m[1]]) location.href = PAGES[m[1]] + ".html";
       else if (/\b(emergency|crisis)\b/.test(c)) location.href = "help.html";
-      else say(`Not sure about “${esc(c)}”. Try “play music”, “go to events” or “search food”.`, 5000);
+      else say(`Not sure about “${esc(c)}”. ` + hints, 7000);
     }
   }
 

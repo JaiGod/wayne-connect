@@ -357,3 +357,7 @@ html[data-motion="off"] .hero h1 .w,html[data-motion="off"] .rise{opacity:1;tran
 
 #sp-sound{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font:inherit;font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7a00,#ff2a00);color:#fff;border:none;border-radius:999px;padding:14px 26px;min-height:52px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,120,0,.7);animation:soundPulse 1.4s ease-out infinite}
 @keyframes soundPulse{70%{box-shadow:0 0 0 18px rgba(255,120,0,0)}100%{box-shadow:0 0 0 0 rgba(255,120,0,0)}}
+.voice-toast{padding-right:44px}
+.voice-toast .v-x{position:absolute;top:6px;right:8px;background:none;border:none;color:#fff;font-size:1.3rem;min-width:36px;min-height:36px;cursor:pointer}
+.v-type{display:flex;gap:8px;margin-top:10px}
+.v-type input{min-height:42px;background:#fff;color:#1b2430}
