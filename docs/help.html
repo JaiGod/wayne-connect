@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=1.10.0">
+<link rel="stylesheet" href="assets/style.css?v=1.11.0">
 <script>/* apply saved theme before paint to avoid a flash */try{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);}catch(e){}</script>
 </head>
 <body data-page="help">
@@ -31,7 +31,8 @@
   var sp=document.getElementById('splash'); if(!sp) return;
   var last=0; try{last=+localStorage.getItem('wc:intro')||0}catch(e){}
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(calm || Date.now()-last<30*60*1000){ sp.remove(); return; }
+  var force=/[?&]intro/.test(location.search);
+  if(!force && (calm || Date.now()-last<30*60*1000)){ sp.remove(); return; }
   try{localStorage.setItem('wc:intro',Date.now())}catch(e){}
   document.documentElement.classList.add('sp-lock');
   var cv=document.getElementById('sp-fire'),c=cv.getContext('2d'),W,H,ps=[],raf,t0=performance.now(),done=false;
@@ -137,16 +138,16 @@
     <div><b style="font-size:1.1rem">Wayne Connect</b><p>One place to find the organizations, programs, services and events that support residents of Wayne, New Jersey.</p></div>
     <div><b>Explore</b><ul><li><a href="index.html">Home</a></li><li><a href="resources.html">Find Resources</a></li><li><a href="events.html">Events</a></li><li><a href="help.html" aria-current="page">Get Help Now</a></li><li><a href="purpose.html">Purpose</a></li><li><a href="sources.html">Sources</a></li></ul></div>
     <div><b>Need help now?</b><ul><li>Emergency: <a href="tel:911">911</a></li><li>Crisis line: call or text <a href="tel:988">988</a></li><li>NJ 211: call <a href="tel:211">211</a> or text 898-211</li><li>Wayne Town Hall: <a href="tel:9736941800">973-694-1800</a></li></ul></div>
-    <div><b>About this site</b><ul><li><a href="purpose.html">Purpose</a></li><li><a href="sources.html">Sources &amp; credits</a></li></ul></div>
+    <div><b>About this site</b><ul><li><a href="purpose.html">Purpose</a></li><li><a href="index.html?intro" class="no-newtab">▶ Play intro</a></li><li><a href="sources.html">Sources &amp; credits</a></li></ul></div>
   </div>
   <small>Created by Jaineil Rana for FBLA Website Design 2026–2027 (Community Resource Website). Information was verified from the cited sources in December 2026; services can change, so please confirm with each provider. This independent student project is not affiliated with the Township of Wayne. Map data © OpenStreetMap contributors.</small>
 </div></footer>
-<script src="assets/data.js?v=1.10.0"></script>
-<script src="assets/config.js?v=1.10.0"></script>
-<script src="assets/app.js?v=1.10.0"></script>
-<script src="assets/assistant.js?v=1.10.0"></script>
-<script src="assets/interactive.js?v=1.10.0"></script>
-<script src="assets/sound.js?v=1.10.0"></script>
-<script src="assets/pages.js?v=1.10.0"></script>
+<script src="assets/data.js?v=1.11.0"></script>
+<script src="assets/config.js?v=1.11.0"></script>
+<script src="assets/app.js?v=1.11.0"></script>
+<script src="assets/assistant.js?v=1.11.0"></script>
+<script src="assets/interactive.js?v=1.11.0"></script>
+<script src="assets/sound.js?v=1.11.0"></script>
+<script src="assets/pages.js?v=1.11.0"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@ const WC = (() => {
   function newTabLinks(root = document) {
     root.querySelectorAll?.("a[href]").forEach(a => {
       const h = a.getAttribute("href") || "";
-      if (h.startsWith("#") || /^(tel|mailto|sms|javascript):/i.test(h) || a.hasAttribute("download") || a.classList.contains("skip")) return;
+      if (h.startsWith("#") || /^(tel|mailto|sms|javascript):/i.test(h) || a.hasAttribute("download") || a.classList.contains("skip") || a.classList.contains("no-newtab")) return;
       a.target = "_blank"; a.rel = "noopener";
       if (!a.querySelector(".nt") && !/new tab/i.test(a.textContent)) a.insertAdjacentHTML("beforeend", '<span class="sr-only nt"> (opens in a new tab)</span>');
     });

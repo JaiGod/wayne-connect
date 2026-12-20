@@ -5,7 +5,7 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.10.0"
+VERSION = "1.11.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
@@ -48,7 +48,8 @@ def page(slug, title, desc, body, scripts=""):
   var sp=document.getElementById('splash'); if(!sp) return;
   var last=0; try{{last=+localStorage.getItem('wc:intro')||0}}catch(e){{}}
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(calm || Date.now()-last<30*60*1000){{ sp.remove(); return; }}
+  var force=/[?&]intro\b/.test(location.search);
+  if(!force && (calm || Date.now()-last<30*60*1000)){{ sp.remove(); return; }}
   try{{localStorage.setItem('wc:intro',Date.now())}}catch(e){{}}
   document.documentElement.classList.add('sp-lock');
   var cv=document.getElementById('sp-fire'),c=cv.getContext('2d'),W,H,ps=[],raf,t0=performance.now(),done=false;
@@ -96,7 +97,7 @@ def page(slug, title, desc, body, scripts=""):
     <div><b style="font-size:1.1rem">Wayne Connect</b><p>One place to find the organizations, programs, services and events that support residents of Wayne, New Jersey.</p></div>
     <div><b>Explore</b><ul>{nav}</ul></div>
     <div><b>Need help now?</b><ul><li>Emergency: <a href="tel:911">911</a></li><li>Crisis line: call or text <a href="tel:988">988</a></li><li>NJ 211: call <a href="tel:211">211</a> or text 898-211</li><li>Wayne Town Hall: <a href="tel:9736941800">973-694-1800</a></li></ul></div>
-    <div><b>About this site</b><ul><li><a href="purpose.html">Purpose</a></li><li><a href="sources.html">Sources &amp; credits</a></li></ul></div>
+    <div><b>About this site</b><ul><li><a href="purpose.html">Purpose</a></li><li><a href="index.html?intro" class="no-newtab">▶ Play intro</a></li><li><a href="sources.html">Sources &amp; credits</a></li></ul></div>
   </div>
   <small>Created by Jaineil Rana for FBLA Website Design 2026–2027 (Community Resource Website). Information was verified from the cited sources in December 2026; services can change, so please confirm with each provider. This independent student project is not affiliated with the Township of Wayne. Map data © OpenStreetMap contributors.</small>
 </div></footer>
