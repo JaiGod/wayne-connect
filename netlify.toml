@@ -1,6 +1,6 @@
 [build]
   command = "python3 build.py"
-  publish = "dist"
+  publish = "docs"
   functions = "netlify/functions"
 
 [functions]

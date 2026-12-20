@@ -4,7 +4,7 @@ identical header, navigation, accessibility toolbar, AI assistant and footer."""
 import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
-SRC, DIST = ROOT / "src", ROOT / "dist"
+SRC, DIST = ROOT / "src", ROOT / "docs"
 VERSION = "1.0.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("about", "About &amp; Planning"), ("sources", "Sources")]

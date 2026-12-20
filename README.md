@@ -20,9 +20,9 @@ Wayne Connect gathers the organizations, programs, services and events that supp
 ```
 src/pages/        page content (one file per page)
 src/assets/       CSS, JavaScript, data.js (the verified guide), icon
-build.py          applies one shared template to every page -> dist/
+build.py          applies one shared template to every page -> docs/
 netlify/functions/chat.js   secure AI proxy (API key stays on the server)
-dist/             the built website (served by GitHub Pages and Netlify)
+docs/             the built website (served by GitHub Pages and Netlify)
 ```
 
 ## Build
