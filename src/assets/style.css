@@ -394,3 +394,6 @@ html[data-theme="dark"] .turn .back{background:linear-gradient(270deg,#0d1220 0%
 .turn .old .w,.turn .old .rise,.turn .old .reveal{opacity:1!important;transform:none!important;filter:none!important}
 .turn .old .swoosh path{stroke-dashoffset:0!important}.turn .old .burst{display:none}
 html[data-motion="off"] .turn{display:none}
+/* nothing floats over the page while it turns: buttons, panels, sparkles and toasts step aside until it lands */
+html.turning .ai-fab,html.turning .ai-panel,html.turning .music-fab,html.turning .music-panel,html.turning #to-top,html.turning .voice-toast,html.turning .spark,html.turning .trail{opacity:0!important;visibility:hidden!important;transition:opacity .12s ease!important}
+html.turning .turn{z-index:400}

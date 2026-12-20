@@ -49,6 +49,7 @@
     if (!next) { location.href = url; return; }
 
     const turn = calm() ? null : makeSheet();
+    if (turn) root.classList.add("turning");
 
     // Swap the page underneath the turning sheet
     document.title = doc.title;
@@ -80,7 +81,7 @@
 
     if (!turn) { busy = false; return; }
     turn.classList.add("go");
-    setTimeout(() => { turn.remove(); busy = false; }, 1250);
+    setTimeout(() => { turn.remove(); root.classList.remove("turning"); busy = false; }, 1250);
   }
 
   document.addEventListener("click", (e) => {
