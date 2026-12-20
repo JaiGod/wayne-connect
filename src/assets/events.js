@@ -82,7 +82,8 @@
 
   const render = () => { renderCal(); renderList(); $$("#ev-chips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.cat === state.cat)); };
 
-  document.addEventListener("DOMContentLoaded", () => {
+  const init = () => {
+    Object.assign(state, { month: new Date(today.getFullYear(), today.getMonth(), 1), day: null, cat: "", q: "" });
     const cats = [...new Set(EVENTS.map(e => e.cat))];
     $("#ev-chips").innerHTML = `<button class="chip" data-cat="">All</button>` + cats.map(c => `<button class="chip" data-cat="${c}">${catById[c].icon} ${esc(catById[c].label)}</button>`).join("");
     $("#ev-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { state.cat = b.dataset.cat; render(); } });
@@ -92,5 +93,7 @@
     $("#next").addEventListener("click", () => { state.month.setMonth(state.month.getMonth() + 1); render(); });
     $("#show-all").addEventListener("click", () => { state.day = null; render(); });
     render();
-  });
+  };
+  (window.WCInit = window.WCInit || {}).events = init;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

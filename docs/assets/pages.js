@@ -1,7 +1,6 @@
 /* Wayne Connect — page-specific behavior for Home, Get Help, About and Sources. */
 (() => {
   const { $, $$, esc, catById, resourceCard, store, announce } = WC;
-  const page = document.body.dataset.page;
 
   function nextOccurrences(days = 21, limit = 6) {
     const out = [], d0 = new Date(); d0.setHours(0, 0, 0, 0);
@@ -82,5 +81,7 @@
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   }
 
-  document.addEventListener("DOMContentLoaded", () => ({ index: home, help, sources }[page]?.()));
+  Object.assign(window.WCInit = window.WCInit || {}, { index: home, help, sources });
+  const run = () => ({ index: home, help, sources }[document.body.dataset.page]?.());
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();

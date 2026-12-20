@@ -223,7 +223,9 @@
     } catch { st.textContent = "Couldn't find that place. Try a town and state, such as \"Totowa, NJ\"."; }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  const init = () => {
+    const ps = new URLSearchParams(location.search);
+    Object.assign(state, { q: ps.get("q") || "", cat: ps.get("cat") || "", view: "all", liveItems: [], textItems: [], map: null, layer: null, markers: {} });
     if (matchMedia("(max-width:900px)").matches) $("#more-opts").open = false;
     $("#sort").addEventListener("change", () => { render(); announce("Results sorted"); });
     $("#chips").innerHTML = `<button class="chip" data-cat="" aria-pressed="true">All</button>` + CATEGORIES.map(c => `<button class="chip" data-cat="${c.id}">${c.icon} ${esc(c.label)}</button>`).join("");
@@ -249,5 +251,7 @@
     $("#print-list").addEventListener("click", () => { setTab("saved"); render(); setTimeout(print, 100); });
     if (state.q) { track("searches"); if (!searchGuide(state.q, state.cat).length) track("zero", state.q.toLowerCase()); }
     render(); loadLive(); loadText();
-  });
+  };
+  (window.WCInit = window.WCInit || {}).resources = init;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

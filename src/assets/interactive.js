@@ -18,6 +18,7 @@
     };
     const skyEl = $(".sky");
     const draw = (t) => {
+      if (!cv.isConnected) return; // page was swapped by a book turn
       ctx.clearRect(0, 0, W, H);
       const L = window.WCAudio?.level || 0; // music bass level: the sky pulses with the beat
       skyEl.style.setProperty("--pulse", L.toFixed(3));
@@ -201,5 +202,7 @@
     document.body.appendChild(b); addEventListener("scroll", () => b.hidden = scrollY < 700, { passive: true });
   }
 
+  // Things that belong to a page's own content; re-run after a book-turn swaps the page in
+  (window.WCInit = window.WCInit || {}).common = () => { heroTitle(); sky(); headingStars(); typewriter(); voice(); };
   document.addEventListener("DOMContentLoaded", () => { heroTitle(); starfield(); sky(); sparkles(); trail(); headingStars(); reveal(); typewriter(); voice(); cardTools(); backToTop(); });
 })();

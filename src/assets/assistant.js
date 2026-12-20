@@ -34,7 +34,8 @@
     $("#ai-clear").addEventListener("click", () => { history.length = 0; store.set("ai-history", []); $("#ai-log").innerHTML = ""; $("#ai-suggest").hidden = false; greet(); });
     $("#ai-suggest").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
     $("#ai-form").addEventListener("submit", e => { e.preventDefault(); const v = $("#ai-in").value.trim(); if (v) { $("#ai-in").value = ""; ask(v); } });
-    document.querySelectorAll("[data-open-ai]").forEach(b => b.addEventListener("click", () => { toggle(true); if (b.dataset.openAi) ask(b.dataset.openAi); }));
+    const wireOpeners = () => document.querySelectorAll("[data-open-ai]:not([data-wired])").forEach(b => { b.dataset.wired = "1"; b.addEventListener("click", () => { toggle(true); if (b.dataset.openAi) ask(b.dataset.openAi); }); });
+    wireOpeners(); (window.WCInit = window.WCInit || {}).ai = wireOpeners;
     voiceChat(toggle);
     history.forEach(m => bubble(m.role === "user" ? "user" : "bot", m.content, m.ids));
     if (!history.length) greet(); else $("#ai-suggest").hidden = true;

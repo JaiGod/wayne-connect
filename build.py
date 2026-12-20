@@ -5,7 +5,7 @@ import pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "docs"
-VERSION = "1.17.0"
+VERSION = "1.18.0"
 
 NAV = [("index", "Home"), ("resources", "Find Resources"), ("events", "Events"), ("help", "Get Help Now"), ("purpose", "Purpose"), ("sources", "Sources")]
 
@@ -39,7 +39,7 @@ def page(slug, title, desc, body, scripts=""):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="assets/style.css?v={VERSION}">
-<script>/* apply saved theme before paint to avoid a flash */try{{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);var mo=JSON.parse(localStorage.getItem('wc:motion'));r.dataset.motion=mo||'on';if(r.dataset.motion!=='off'){{r.classList.add('flip');setTimeout(function(){{r.classList.remove('flip')}},1900);}}}}catch(e){{}}</script>
+<script>/* apply saved theme before paint to avoid a flash */try{{var t=JSON.parse(localStorage.getItem('wc:theme'));localStorage.removeItem('wc:contrast');var s=JSON.parse(localStorage.getItem('wc:scale'));var r=document.documentElement;if(t)r.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';if(s)r.style.setProperty('--scale',s);var mo=JSON.parse(localStorage.getItem('wc:motion'));r.dataset.motion=mo||'on';}}catch(e){{}}</script>
 </head>
 <body data-page="{slug}">
 <div id="splash" role="presentation">
@@ -61,7 +61,6 @@ def page(slug, title, desc, body, scripts=""):
   var force=/[?&]intro(&|=|$)/.test(location.search);
   if(!force && (calm || Date.now()-last<30*60*1000)){{ sp.remove(); return; }}
   try{{localStorage.setItem('wc:intro',Date.now())}}catch(e){{}}
-  document.documentElement.classList.remove('flip');
   document.documentElement.classList.add('sp-lock');
   var cv=document.getElementById('sp-fire'),c=cv.getContext('2d'),W,H,ps=[],raf,t0=performance.now(),done=false;
   function size(){{W=cv.width=innerWidth;H=cv.height=innerHeight}} size(); addEventListener('resize',size);
@@ -109,7 +108,6 @@ def page(slug, title, desc, body, scripts=""):
   <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav"><span aria-hidden="true">☰</span> Menu</button>
   <nav class="nav" id="site-nav" aria-label="Main"><ul>{nav}</ul></nav>
 </div></header>
-{leaf(slug, title)}
 <main id="main" tabindex="-1">
 {body}
 </main>
@@ -128,6 +126,7 @@ def page(slug, title, desc, body, scripts=""):
 <script src="assets/assistant.js?v={VERSION}"></script>
 <script src="assets/interactive.js?v={VERSION}"></script>
 <script src="assets/sound.js?v={VERSION}"></script>
+<script src="assets/nav.js?v={VERSION}"></script>
 {scripts}
 </body>
 </html>"""
